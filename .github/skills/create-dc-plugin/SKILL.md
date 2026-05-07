@@ -138,6 +138,8 @@ showCopilotOnboarding(ctx.services.copilot, ctx.services.storage, {
 
 Plugins render into `ctx.mountPoint` (an HTMLElement inside a shadow DOM panel). Key patterns:
 
+> **⚠️ NO PLUGIN HEADER/TITLE:** The DC panel modal already renders the plugin's `meta.name` as the panel title. NEVER render a heading (`<h1>`, `<h2>`, `<Title>`, etc.) that repeats the plugin name inside the plugin body — it is always redundant. Start your UI directly with content (tabs, cards, controls, etc.).
+
 1. **Theme-aware rendering (MANDATORY)** — `ctx.isDark` MUST be stored in reactive state (e.g., zustand store) and used to switch themes dynamically. Never hardcode a single theme.
 2. **Tab-based navigation** — use `<button>` elements with data attributes and re-render on tab switch
 3. **Stateful re-render** — store state in closure variables, call a `render()` function that sets `ctx.mountPoint.innerHTML` and then calls `bindEvents()`
