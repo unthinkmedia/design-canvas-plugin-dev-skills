@@ -4,6 +4,10 @@
 
 Step-by-step guidance for creating a custom Design Canvas plugin from scratch. Identifies opportunities to leverage shared services (Copilot, element picker, notifications, clipboard, storage, commands) and ensures the plugin meets all structural and runtime requirements through a deterministic verification script.
 
+## Important Rules
+
+- **NO REDUNDANT TITLE:** The DC panel shell already renders the plugin's `meta.name` in its header bar. NEVER add an `<h1>`, `<h2>`, title banner, or heading inside the plugin body that repeats the plugin name. Start the plugin UI directly with content — a subtitle/description is fine, but not the name.
+
 ## When to Use
 
 - User asks to create a new Design Canvas plugin
