@@ -13,6 +13,40 @@ Step-by-step guidance for creating a custom Design Canvas plugin from scratch. I
 
 ## Workflow
 
+### Phase 0: Preflight — Detect & Backfill Missing Scaffold
+
+**ALWAYS run preflight before any UI work.** This catches missing scaffold files and backfills them from the reference templates in this skill's `references/` directory.
+
+```bash
+node .github/skills/create-dc-plugin/references/preflight.cjs
+```
+
+The preflight script checks for:
+- `tsup.config.ts` — build config with DC import rewriting
+- `vite.config.ts` — dev harness server config
+- `dev/index.html` — visual test harness HTML
+- `dev/harness.ts` — fake PluginContext for local development
+- `src/svg.d.ts` — SVG module declaration
+- `package.json` scripts: `dev:ui`, `verify`, `preflight`
+- `package.json` fields: `files: ["dist"]`
+
+**To auto-fix all missing items:**
+
+```bash
+node .github/skills/create-dc-plugin/references/preflight.cjs --fix
+```
+
+This copies templates from `references/`, applies plugin-specific substitutions (plugin name, ID from `package.json`'s `designCanvas` field), and adds missing scripts/fields to package.json.
+
+**When the agent invokes this skill:**
+1. Run preflight in report mode first
+2. If anything is missing, run with `--fix` before proceeding to build
+3. After fix, run `npm run verify` to validate the full plugin structure
+
+> **Why Phase 0 exists:** Projects that went from planning directly to UI implementation (skipping scaffold) end up with no dev harness, no verification script, and missing build config. Preflight catches this and backfills non-destructively — it never overwrites existing files.
+
+---
+
 ### Phase 1: Scaffold the Plugin
 
 1. **Create the repository/folder** with the standard structure:

@@ -1,0 +1,8 @@
+[
+  {
+    "version": 1,
+    "event": "preToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "bash .github/hooks/preflight-gate.sh"
+  }
+]
