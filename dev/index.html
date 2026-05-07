@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DESIGN.md Generator – Dev Harness</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      display: flex;
+      height: 100vh;
+    }
+    /* Simulated canvas area */
+    .canvas {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .canvas-inner {
+      background: #2a2a2a;
+      border: 1px dashed #444;
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      font-size: 14px;
+      color: #888;
+    }
+    /* Plugin panel host — mimics DC panel shell */
+    .panel-shell {
+      width: 380px;
+      height: 100vh;
+      border-left: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #1e1e1e;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #333;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .panel-header .dot { width: 8px; height: 8px; border-radius: 50%; background: #4dabf5; }
+    .panel-mount {
+      flex: 1;
+      overflow: auto;
+    }
+    .panel-status {
+      padding: 4px 12px;
+      border-top: 1px solid #333;
+      font-size: 11px;
+      color: #666;
+    }
+    /* Toolbar */
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toolbar button {
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #ccc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #333; }
+    .toolbar button.active { border-color: #4dabf5; color: #4dabf5; }
+
+    /* Light mode */
+    body.light { background: #f5f5f5; color: #333; }
+    body.light .canvas-inner { background: #fff; border-color: #ddd; color: #666; }
+    body.light .panel-shell { background: #fff; border-left-color: #e0e0e0; }
+    body.light .panel-header { border-bottom-color: #e0e0e0; color: #666; }
+    body.light .panel-status { border-top-color: #e0e0e0; color: #999; }
+    body.light .toolbar button { background: #fff; border-color: #ddd; color: #333; }
+
+    /* Event log overlay */
+    .event-log {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      width: 320px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      z-index: 100;
+      display: none;
+    }
+    .event-log.visible { display: block; }
+    .event-log-entry {
+      padding: 2px 0;
+      border-bottom: 1px solid #2a2a2a;
+      color: #aaa;
+    }
+    .event-log-entry .tag {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 10px;
+      margin-right: 4px;
+    }
+    .event-log-entry .tag--toast { background: #1a3a2a; color: #4caf50; }
+    .event-log-entry .tag--emit { background: #1a2a3a; color: #4dabf5; }
+    .event-log-entry .tag--badge { background: #3a2a1a; color: #f5a623; }
+    .event-log-entry .tag--cmd { background: #2a1a3a; color: #b39ddb; }
+    body.light .event-log { background: #fff; border-color: #e0e0e0; }
+    body.light .event-log-entry { border-bottom-color: #f0f0f0; color: #555; }
+
+    /* Panel size classes */
+    .panel-shell.narrow { width: 320px; }
+    .panel-shell.standard { width: 380px; }
+    .panel-shell.wide { width: 480px; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="toggle-theme">Toggle Light/Dark</button>
+    <button id="toggle-panel">Close Panel</button>
+    <button id="reset-plugin">Reset Plugin</button>
+    <button id="resize-panel">Resize: 380px</button>
+    <button id="toggle-log">Event Log</button>
+  </div>
+
+  <div class="event-log" id="event-log"></div>
+
+  <div class="canvas" id="canvas">
+    <div class="canvas-inner">
+      <p>Design Canvas — Dev Harness</p>
+      <p style="margin-top: 8px; font-size: 12px;">Plugin panel renders on the right →</p>
+    </div>
+  </div>
+
+  <div class="panel-shell">
+    <div class="panel-header">
+      <span class="dot"></span>
+      <span>DESIGN.md Generator</span>
+    </div>
+    <div class="panel-mount" id="panel-mount"></div>
+    <div class="panel-status" id="panel-status">Ready</div>
+  </div>
+
+  <script type="module" src="./harness.ts"></script>
+</body>
+</html>

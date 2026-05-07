@@ -1,0 +1,61 @@
+{
+  "name": "design-md-generator",
+  "version": "0.1.0",
+  "description": "Paste a URL or drop a file → get a complete DESIGN.md with tokens and prose",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "prebuild": "node .github/skills/create-dc-plugin/references/preflight.cjs",
+    "dev": "tsup --watch",
+    "dev:ui": "vite",
+    "typecheck": "tsc --noEmit",
+    "preflight": "node .github/skills/create-dc-plugin/references/preflight.cjs",
+    "verify": "bash .github/skills/create-dc-plugin/references/verify-plugin.sh"
+  },
+  "keywords": [
+    "design-canvas",
+    "plugin",
+    "design-tokens",
+    "design-md",
+    "playwright"
+  ],
+  "peerDependencies": {
+    "@design-canvas/toolbox": ">=0.1.0"
+  },
+  "dependencies": {
+    "@design-canvas/ui": "^0.1.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "yaml": "^2.0.0",
+    "zustand": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^8.0.11"
+  },
+  "designCanvas": {
+    "id": "design-md-generator",
+    "name": "DESIGN.md Generator",
+    "description": "Paste a URL or drop a file → get a complete DESIGN.md with tokens and prose",
+    "panel": {
+      "width": 420,
+      "height": 520,
+      "showStatusBar": true
+    },
+    "keywords": [
+      "design-canvas",
+      "plugin",
+      "design-tokens",
+      "design-md",
+      "playwright"
+    ]
+  },
+  "files": [
+    "dist"
+  ]
+}
