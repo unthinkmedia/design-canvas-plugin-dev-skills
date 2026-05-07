@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><PLUGIN_NAME> – Dev Harness</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      display: flex;
+      height: 100vh;
+    }
+    /* Simulated canvas area */
+    .canvas {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .canvas-inner {
+      background: #2a2a2a;
+      border: 1px dashed #444;
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      font-size: 14px;
+      color: #888;
+    }
+    /* Plugin panel host — mimics DC panel shell */
+    .panel-shell {
+      width: 380px;
+      height: 100vh;
+      border-left: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #1e1e1e;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #333;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .panel-header .dot { width: 8px; height: 8px; border-radius: 50%; background: #4dabf5; }
+    .panel-mount {
+      flex: 1;
+      overflow: auto;
+    }
+    .panel-status {
+      padding: 4px 12px;
+      border-top: 1px solid #333;
+      font-size: 11px;
+      color: #666;
+    }
+    /* Toolbar */
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toolbar button {
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #ccc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #333; }
+    .toolbar button.active { border-color: #4dabf5; color: #4dabf5; }
+
+    /* Light mode */
+    body.light { background: #f5f5f5; color: #333; }
+    body.light .canvas-inner { background: #fff; border-color: #ddd; color: #666; }
+    body.light .panel-shell { background: #fff; border-left-color: #e0e0e0; }
+    body.light .panel-header { border-bottom-color: #e0e0e0; color: #666; }
+    body.light .panel-status { border-top-color: #e0e0e0; color: #999; }
+    body.light .toolbar button { background: #fff; border-color: #ddd; color: #333; }
+
+    /* Sample data styles */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      max-width: 600px;
+      padding: 24px;
+    }
+    .sample-card {
+      background: var(--colorNeutralBackground1, #fff);
+      border: 1px solid var(--colorNeutralStroke1, #e0e0e0);
+      border-radius: var(--borderRadiusLarge, 6px);
+      padding: var(--spacingHorizontalL, 16px);
+      box-shadow: var(--shadow4, 0 2px 4px rgba(0,0,0,0.1));
+      font-family: var(--fontFamilyBase, 'Segoe UI', sans-serif);
+    }
+    .sample-card h3 {
+      font-size: var(--fontSizeBase400, 16px);
+      font-weight: var(--fontWeightSemibold, 600);
+      line-height: var(--lineHeightBase400, 22px);
+      color: var(--colorNeutralForeground1, #242424);
+      margin: 0 0 8px;
+    }
+    .sample-card p {
+      font-size: var(--fontSizeBase300, 14px);
+      line-height: var(--lineHeightBase300, 20px);
+      color: var(--colorNeutralForeground2, #616161);
+      margin: 0;
+    }
+    .sample-btn {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 12px;
+      padding: 4px 12px;
+      border-radius: var(--borderRadiusMedium, 4px);
+      border: 1px solid var(--colorNeutralStroke1, #d1d1d1);
+      background: var(--colorNeutralBackground1, #fff);
+      font-size: var(--fontSizeBase300, 14px);
+      color: var(--colorNeutralForeground1, #242424);
+      cursor: pointer;
+    }
+    .sample-btn--primary {
+      background: var(--colorBrandBackground, #0078d4);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .sample-input {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 4px 8px;
+      border: 1px solid var(--colorNeutralStroke1, #d1d1d1);
+      border-radius: var(--borderRadiusMedium, 4px);
+      font-size: var(--fontSizeBase300, 14px);
+      background: var(--colorNeutralBackground1, #fff);
+      color: var(--colorNeutralForeground1, #242424);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="toggle-theme">Toggle Light/Dark</button>
+    <button id="toggle-panel">Close Panel</button>
+    <button id="toggle-data">Add Sample Data</button>
+  </div>
+
+  <div class="canvas" id="canvas">
+    <div class="canvas-inner" id="canvas-placeholder">
+      <p>Design Canvas — Dev Harness</p>
+      <p style="margin-top: 8px; font-size: 12px;">Plugin panel renders on the right →</p>
+    </div>
+  </div>
+
+  <div class="panel-shell">
+    <div class="panel-header">
+      <span class="dot"></span>
+      <span><PLUGIN_NAME></span>
+    </div>
+    <div class="panel-mount" id="panel-mount"></div>
+    <div class="panel-status" id="panel-status">Ready</div>
+  </div>
+
+  <script type="module" src="./harness.ts"></script>
+</body>
+</html>

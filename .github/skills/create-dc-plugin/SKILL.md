@@ -1,0 +1,191 @@
+# Create Design Canvas Plugin
+
+## Description
+
+Step-by-step guidance for creating a custom Design Canvas plugin from scratch. Identifies opportunities to leverage shared services (Copilot, element picker, notifications, clipboard, storage, commands) and ensures the plugin meets all structural and runtime requirements through a deterministic verification script.
+
+## When to Use
+
+- User asks to create a new Design Canvas plugin
+- User wants to extend Design Canvas with custom panel functionality
+- User asks how DC plugins work or how to scaffold one
+- User wants to add a tool/inspector/visualizer to Design Canvas
+
+## Workflow
+
+### Phase 1: Scaffold the Plugin
+
+1. **Create the repository/folder** with the standard structure:
+   ```
+   design-canvas-plugin-<id>/
+   ├── package.json
+   ├── tsconfig.json
+   ├── tsup.config.ts
+   ├── vite.config.ts
+   ├── dev/
+   │   ├── index.html
+   │   └── harness.ts
+   └── src/
+       ├── index.ts      # Plugin definition + activate()
+       └── svg.d.ts      # SVG module declaration
+   ```
+
+2. **Generate `package.json`** using the template in `references/package-template.json`:
+   - `name`: `design-canvas-plugin-<id>`
+   - `keywords`: must include `"design-canvas"` and `"plugin"`
+   - `peerDependencies`: `"@design-canvas/toolbox": ">=0.1.0"`
+   - `type`: `"module"`
+
+3. **Generate `tsconfig.json`** from `references/tsconfig-template.json`
+
+4. **Generate `tsup.config.ts`** from `references/tsup-template.ts`
+
+5. **Generate `src/svg.d.ts`** (standard SVG module declaration)
+
+### Phase 2: Define the Plugin
+
+Every plugin exports a `PluginDefinition` object with:
+
+```typescript
+import type { PluginContext, PluginDefinition } from 'design-canvas/core';
+
+export const myPlugin: PluginDefinition = {
+  meta: {
+    id: '<plugin-id>',           // kebab-case, unique
+    name: '<Display Name>',      // Human-readable
+    icon: '<svg>...</svg>',      // Inline SVG string (24x24) — MUST be a Fluent System Icon, never hand-drawn
+    description: '<one-liner>',
+    panel: {
+      defaultSize: { width: 380, height: 480 },
+      showStatusBar: true,       // optional status bar at bottom
+    },
+  },
+  activate(ctx: PluginContext) { /* ... */ },
+  deactivate() { /* cleanup */ },
+  getHandoffContext() { /* optional: for cross-plugin data */ },
+};
+```
+
+### Phase 3: Identify Shared Service Opportunities
+
+**ALWAYS** check which `ctx.services` the plugin can leverage before writing custom implementations:
+
+| Service | Access | Use When |
+|---------|--------|----------|
+| `ctx.services.copilot` | `.available`, `.suggest(prompt)` | Plugin can benefit from AI-generated suggestions, explanations, or fixes |
+| `ctx.services.elementPicker` | `.pick(opts)`, `.onPick(cb)` | Plugin needs user to select a DOM element on the page |
+| `ctx.services.notify` | `.toast(msg, level)` | Any user feedback (success, warning, info) |
+| `ctx.services.clipboard` | `.copy(text)` | Any "copy to clipboard" action |
+| `ctx.services.storage` | `.get(key)`, `.set(key, val)` | Persist user preferences or plugin state across sessions |
+| `ctx.services.commands` | `.register(id, shortcut, fn)` | Add keyboard shortcuts for plugin actions |
+| `ctx.isDark` | boolean | Adapt colors/theme to user's current theme |
+| `ctx.emit(event, payload)` | — | Broadcast events other plugins or the host can listen to |
+| `ctx.badge.set(count)` | — | Show a count badge on the plugin's panel tab |
+| `ctx.panel.setStatus(text)` | — | Set the status bar text |
+| `ctx.pluginCommands.register(name, handler)` | — | Expose commands for external invocation (postMessage / MCP) |
+| `ctx.mountPoint` | HTMLElement | The container element for rendering plugin UI |
+
+**Copilot Integration Opportunity:** If the plugin analyzes anything (performance, SEO, design, security), add an "Ask Copilot" button that sends context + findings to `ctx.services.copilot.suggest()` for AI-powered recommendations.
+
+**Copilot Onboarding:** Always call `showCopilotOnboarding()` at the top of `activate()` to ensure users know about Copilot features:
+```typescript
+import { showCopilotOnboarding } from 'design-canvas/core';
+
+showCopilotOnboarding(ctx.services.copilot, ctx.services.storage, {
+  pluginName: 'My Plugin',
+  isDark: ctx.isDark,
+  features: ['Feature 1 description', 'Feature 2 description'],
+});
+```
+
+**Plugin Commands Opportunity:** If the plugin performs any audit/analysis, expose it as a `pluginCommands` entry so MCP agents and the postMessage bridge can invoke it programmatically.
+
+### Phase 4: Implement the UI
+
+Plugins render into `ctx.mountPoint` (an HTMLElement inside a shadow DOM panel). Key patterns:
+
+1. **Theme-aware rendering** — compute color tokens from `ctx.isDark` at activation time
+2. **Tab-based navigation** — use `<button>` elements with data attributes and re-render on tab switch
+3. **Stateful re-render** — store state in closure variables, call a `render()` function that sets `ctx.mountPoint.innerHTML` and then calls `bindEvents()`
+4. **Event delegation** — after each `innerHTML` render, query-select interactive elements and attach listeners
+
+> **Shadow DOM constraint:** Styles injected into `document.head` won't reach the panel. All styles must be inline or injected into `ctx.mountPoint` directly.
+
+### Phase 5: Register External Commands
+
+For MCP/postMessage access, register commands:
+
+```typescript
+ctx.pluginCommands.register('my-action', async (args: unknown) => {
+  const { param } = (args ?? {}) as { param?: string };
+  // ... perform action ...
+  return { result: 'data' };  // JSON-serializable return
+});
+```
+
+### Phase 6: Dev Harness (Visual Testing)
+
+**ALWAYS** scaffold the dev harness so the developer can visually test their plugin without publishing.
+
+1. **Create `dev/` folder** with two files:
+   - `dev/index.html` — from `references/dev-harness-index.html` (replace `<PLUGIN_NAME>` with the plugin's display name)
+   - `dev/harness.ts` — from `references/dev-harness.ts` (adjust the import path if plugin entry differs from `../src/index.js`)
+
+2. **Create `vite.config.ts`** in the project root from `references/vite-harness-config.ts`
+
+3. **Ensure `dev:ui` script** exists in package.json (already in `references/package-template.json`)
+
+4. **Prompt the developer to test:**
+
+> 🧪 **Test your plugin visually!** Run `npm run dev:ui` to open the dev harness in your browser. You'll see your plugin panel rendered in a simulated Design Canvas shell with:
+> - **Light/Dark toggle** — verify both themes
+> - **Sample Data toggle** — inject token-styled elements into the canvas
+> - **Panel open/close** — test panel lifecycle
+> - **HMR** — edit source files and see changes instantly
+>
+> Try interacting with your plugin panel now. Once you're happy with how it looks and behaves, proceed to Build & Verify.
+
+**The dev harness is for local development only.** The `dev/` folder and `vite.config.ts` are not included in the published `dist/` output (the `"files"` field in package.json restricts it to `dist`).
+
+### Phase 7: Build & Verify
+
+Run the verification script (see `references/verify-plugin.sh`) to ensure:
+- Package.json has required fields
+- TypeScript compiles without errors
+- Build produces expected output files
+- Export structure is correct
+- Plugin meta has all required fields
+- No accidental `document.head` style injection (shadow DOM issue)
+- Plugin commands are JSON-serializable
+
+```bash
+chmod +x .github/skills/create-dc-plugin/references/verify-plugin.sh
+.github/skills/create-dc-plugin/references/verify-plugin.sh
+```
+
+## Important Rules
+
+- **NEVER** hand-draw or invent SVG icon paths — use official **Fluent System Icons** from `@fluentui/svg-icons`. Fetch the SVG source from `https://unpkg.com/@fluentui/svg-icons/icons/<name>_<size>_regular.svg` (follow redirects with `curl -sL`). Hand-drawn stroke-based icons render distorted at small sizes and look inconsistent with the Fluent design language.
+- **NEVER** use `document.head.appendChild(style)` — styles won't cross the shadow boundary
+- **ALWAYS** render into `ctx.mountPoint` — this is the only reliable render target
+- **ALWAYS** scaffold the `dev/` harness and prompt the developer to run `npm run dev:ui` to visually test their plugin before proceeding to build & verify
+- **ALWAYS** add `data-design-canvas` attribute to any elements injected into the page body (outside the panel) so other plugins can exclude them from analysis
+- **ALWAYS** clean up page-level DOM in `deactivate()`
+- **ALWAYS** use the `rewriteImports` esbuild plugin in tsup to convert `design-canvas/core` → `@design-canvas/toolbox/core` (external)
+- **NEVER** bundle `@design-canvas/toolbox` — it must remain external (peer dependency)
+- **ALWAYS** check `ctx.services.copilot.available` before showing Copilot buttons
+- **ALWAYS** make `pluginCommands` handlers return JSON-serializable data (no HTMLElements, no circular refs)
+- Plugin IDs must be kebab-case and unique across the Design Canvas ecosystem
+- The `keywords` array in package.json MUST include `"design-canvas"` and `"plugin"` for discoverability
+
+## File References
+
+- `references/package-template.json` — package.json template
+- `references/tsconfig-template.json` — tsconfig.json template  
+- `references/tsup-template.ts` — tsup build configuration
+- `references/plugin-starter.ts` — Minimal working plugin with all services wired up
+- `references/plugin-api.md` — Full PluginContext API documentation
+- `references/dev-harness-index.html` — Dev harness HTML page template
+- `references/dev-harness.ts` — Dev harness TypeScript entry (fake context + toolbar)
+- `references/vite-harness-config.ts` — Vite config for the dev server
+- `references/verify-plugin.sh` — Deterministic verification script

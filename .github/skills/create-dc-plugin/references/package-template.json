@@ -1,0 +1,36 @@
+{
+  "name": "design-canvas-plugin-<PLUGIN_ID>",
+  "version": "0.1.0",
+  "description": "<One-line description of what the plugin does>",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev:ui": "vite",
+    "verify": "bash .github/skills/create-dc-plugin/references/verify-plugin.sh"
+  },
+  "keywords": [
+    "design-canvas",
+    "plugin",
+    "<PLUGIN_ID>"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@design-canvas/toolbox": ">=0.1.0"
+  },
+  "devDependencies": {
+    "@design-canvas/toolbox": "^0.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0"
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<ORG>/design-canvas-plugin-<PLUGIN_ID>.git"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "dc-storybook": {
+        "type": "stdio",
+      "command": "npx",
+      "args": ["design-canvas", "mcp"],
+      "env": {
+        "DC_URL": "http://localhost:5191"
+      }
+    }
+  }
+}
