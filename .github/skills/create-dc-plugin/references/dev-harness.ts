@@ -7,39 +7,20 @@
 import type { PluginContext, PanelHandle, ServiceMap, BadgeHandle, PluginStorage } from '@design-canvas/toolbox/core';
 
 // Import the plugin — Vite resolves TS sources with HMR
-import plugin from '../src/index.js';
+import * as plugin from '../src/index.js';
 
-// ── Harness utilities ───────────────────────────────────
+// ── Event Log ───────────────────────────────────────────
 
-let sampleDataVisible = false;
+const logEl = document.getElementById('event-log')!;
 
-/** Pick a random sample element from the canvas when sample data is visible. */
-function pickSampleElement() {
-  if (!sampleDataVisible) return null;
-  const candidates = document.querySelectorAll<HTMLElement>(
-    '#sample-data .sample-card, #sample-data .sample-btn, #sample-data .sample-input'
-  );
-  if (candidates.length === 0) return null;
-  const el = candidates[Math.floor(Math.random() * candidates.length)];
-  const rect = el.getBoundingClientRect();
-  const cs = getComputedStyle(el);
-  const computedStyles: Record<string, string> = {};
-  for (const prop of [
-    'border-top-left-radius', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom',
-    'font-size', 'font-weight', 'line-height', 'color', 'background-color',
-    'border-top-color', 'font-family', 'box-shadow', 'width', 'height',
-  ]) {
-    computedStyles[prop] = cs.getPropertyValue(prop);
-  }
-  const tag = el.tagName.toLowerCase();
-  const cls = el.className.split(' ')[0] || '';
-  return {
-    element: el,
-    selector: cls ? `${tag}.${cls}` : tag,
-    displayPath: cls ? `${tag}.${cls}` : tag,
-    rect: rect as DOMRect,
-    computedStyles,
-  };
+function logEvent(tag: string, message: string) {
+  const entry = document.createElement('div');
+  entry.className = 'event-log-entry';
+  entry.innerHTML = `<span class="tag tag--${tag}">${tag}</span>${message}`;
+  logEl.appendChild(entry);
+  logEl.scrollTop = logEl.scrollHeight;
+  // Also log to console for dev tools
+  console.log(`[${tag}] ${message}`);
 }
 
 // ── Storage (in-memory, persists within session) ────────
@@ -75,12 +56,12 @@ function createPanel(): PanelHandle {
   };
 }
 
-// ── Badge (logs to console) ─────────────────────────────
+// ── Badge ───────────────────────────────────────────────
 
 function createBadge(): BadgeHandle {
   return {
-    set(count: number) { console.log(`[badge] ${count}`); },
-    clear() { console.log('[badge] cleared'); },
+    set(count: number) { logEvent('badge', `${count}`); },
+    clear() { logEvent('badge', 'cleared'); },
   };
 }
 
@@ -90,10 +71,10 @@ function createServices(isDark: boolean): ServiceMap {
   return {
     notify: {
       id: 'notify',
-      toast(msg: string, level = 'info') { console.log(`[toast:${level}] ${msg}`); },
+      toast(msg: string, level = 'info') { logEvent('toast', `[${level}] ${msg}`); },
       confirm(msg: string) { return Promise.resolve(window.confirm(msg)); },
       progress(label: string) {
-        console.log(`[progress] ${label}`);
+        logEvent('toast', `[progress] ${label}`);
         return { update() {}, done() {} };
       },
     },
@@ -103,7 +84,7 @@ function createServices(isDark: boolean): ServiceMap {
     commands: {
       id: 'commands',
       register(id: string, shortcut: string, handler: () => void) {
-        console.log(`[commands] registered ${id} (${shortcut})`);
+        logEvent('cmd', `registered ${id} (${shortcut})`);
       },
     },
     clipboard: {
@@ -114,11 +95,8 @@ function createServices(isDark: boolean): ServiceMap {
     elementPicker: {
       id: 'elementPicker',
       pick() {
-        // Auto-inject sample data when picker is invoked with nothing on canvas
-        if (!sampleDataVisible) {
-          document.getElementById('toggle-data')!.click();
-        }
-        return Promise.resolve(pickSampleElement());
+        logEvent('emit', 'elementPicker.pick() called — no canvas elements in dev harness');
+        return Promise.resolve(null);
       },
       cancel() {},
       isPicking: false,
@@ -177,7 +155,7 @@ function buildContext(): PluginContext {
     panel: createPanel(),
     services: createServices(isDark),
     isDark,
-    emit(type: string, payload?: unknown) { console.log(`[emit] ${type}`, payload); },
+    emit(type: string, payload?: unknown) { logEvent('emit', `${type} ${payload ? JSON.stringify(payload) : ''}`); },
     on(_type: string, _handler: Function) { return { dispose() {} }; },
     getPlugin() { return null; },
     activatePlugin: async () => {},
@@ -187,7 +165,12 @@ function buildContext(): PluginContext {
 }
 
 const def = (plugin as any).default ?? plugin;
-def.activate(buildContext());
+const activateFn = def.activate ?? def;
+if (typeof activateFn === 'function') {
+  activateFn(buildContext(), mountPoint);
+} else {
+  console.error('[harness] No activate function found in plugin export');
+}
 
 // ── Toolbar: Theme toggle ──────────────────────────────
 
@@ -196,7 +179,8 @@ document.getElementById('toggle-theme')!.addEventListener('click', () => {
   document.body.classList.toggle('light', !isDark);
   if (def.deactivate) def.deactivate();
   mountPoint.innerHTML = '';
-  def.activate(buildContext());
+  const reactivate = def.activate ?? def;
+  if (typeof reactivate === 'function') reactivate(buildContext(), mountPoint);
 });
 
 // ── Toolbar: Panel toggle ──────────────────────────────
@@ -209,41 +193,39 @@ document.getElementById('toggle-panel')!.addEventListener('click', (e) => {
   btn.textContent = visible ? 'Open Panel' : 'Close Panel';
 });
 
-// ── Toolbar: Sample Data toggle ────────────────────────
+// ── Toolbar: Reset Plugin (deactivate + reactivate from scratch) ────
 
-const SAMPLE_HTML = `
-<div class="sample-grid">
-  <div class="sample-card">
-    <h3>Card Title</h3>
-    <p>A sample card using Fluent token values for spacing, colors, and radii.</p>
-    <button class="sample-btn sample-btn--primary">Primary</button>
-  </div>
-  <div class="sample-card">
-    <h3>Form Section</h3>
-    <p>Input elements use stroke, radius, and font tokens.</p>
-    <input class="sample-input" placeholder="Type something..." />
-    <button class="sample-btn">Action</button>
-  </div>
-</div>
-`;
+document.getElementById('reset-plugin')!.addEventListener('click', () => {
+  if (def.deactivate) def.deactivate();
+  mountPoint.innerHTML = '';
+  logEl.innerHTML = '';
+  logEvent('emit', 'Plugin reset — reactivating from clean state');
+  const reactivate = def.activate ?? def;
+  if (typeof reactivate === 'function') reactivate(buildContext(), mountPoint);
+});
 
-document.getElementById('toggle-data')!.addEventListener('click', (e) => {
-  const canvas = document.getElementById('canvas')!;
-  const placeholder = document.getElementById('canvas-placeholder')!;
+// ── Toolbar: Resize Panel (cycle through widths) ────────
+
+const PANEL_SIZES = [
+  { label: '320px', cls: 'narrow' },
+  { label: '380px', cls: 'standard' },
+  { label: '480px', cls: 'wide' },
+];
+let sizeIdx = 1; // start at standard (380px)
+
+document.getElementById('resize-panel')!.addEventListener('click', (e) => {
+  const shell = document.querySelector('.panel-shell') as HTMLElement;
   const btn = e.currentTarget as HTMLButtonElement;
+  sizeIdx = (sizeIdx + 1) % PANEL_SIZES.length;
+  shell.classList.remove('narrow', 'standard', 'wide');
+  shell.classList.add(PANEL_SIZES[sizeIdx].cls);
+  btn.textContent = `Resize: ${PANEL_SIZES[sizeIdx].label}`;
+});
 
-  sampleDataVisible = !sampleDataVisible;
-  btn.textContent = sampleDataVisible ? 'Remove Sample Data' : 'Add Sample Data';
-  btn.classList.toggle('active', sampleDataVisible);
+// ── Toolbar: Event Log toggle ───────────────────────────
 
-  if (sampleDataVisible) {
-    placeholder.style.display = 'none';
-    const container = document.createElement('div');
-    container.id = 'sample-data';
-    container.innerHTML = SAMPLE_HTML;
-    canvas.appendChild(container);
-  } else {
-    placeholder.style.display = '';
-    document.getElementById('sample-data')?.remove();
-  }
+document.getElementById('toggle-log')!.addEventListener('click', (e) => {
+  logEl.classList.toggle('visible');
+  const btn = e.currentTarget as HTMLButtonElement;
+  btn.classList.toggle('active', logEl.classList.contains('visible'));
 });

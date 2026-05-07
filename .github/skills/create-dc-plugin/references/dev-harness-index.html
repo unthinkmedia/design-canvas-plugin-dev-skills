@@ -89,76 +89,62 @@
     body.light .panel-status { border-top-color: #e0e0e0; color: #999; }
     body.light .toolbar button { background: #fff; border-color: #ddd; color: #333; }
 
-    /* Sample data styles */
-    .sample-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      width: 100%;
-      max-width: 600px;
-      padding: 24px;
+    /* Event log overlay */
+    .event-log {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      width: 320px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      z-index: 100;
+      display: none;
     }
-    .sample-card {
-      background: var(--colorNeutralBackground1, #fff);
-      border: 1px solid var(--colorNeutralStroke1, #e0e0e0);
-      border-radius: var(--borderRadiusLarge, 6px);
-      padding: var(--spacingHorizontalL, 16px);
-      box-shadow: var(--shadow4, 0 2px 4px rgba(0,0,0,0.1));
-      font-family: var(--fontFamilyBase, 'Segoe UI', sans-serif);
+    .event-log.visible { display: block; }
+    .event-log-entry {
+      padding: 2px 0;
+      border-bottom: 1px solid #2a2a2a;
+      color: #aaa;
     }
-    .sample-card h3 {
-      font-size: var(--fontSizeBase400, 16px);
-      font-weight: var(--fontWeightSemibold, 600);
-      line-height: var(--lineHeightBase400, 22px);
-      color: var(--colorNeutralForeground1, #242424);
-      margin: 0 0 8px;
+    .event-log-entry .tag {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 10px;
+      margin-right: 4px;
     }
-    .sample-card p {
-      font-size: var(--fontSizeBase300, 14px);
-      line-height: var(--lineHeightBase300, 20px);
-      color: var(--colorNeutralForeground2, #616161);
-      margin: 0;
-    }
-    .sample-btn {
-      display: inline-flex;
-      align-items: center;
-      margin-top: 12px;
-      padding: 4px 12px;
-      border-radius: var(--borderRadiusMedium, 4px);
-      border: 1px solid var(--colorNeutralStroke1, #d1d1d1);
-      background: var(--colorNeutralBackground1, #fff);
-      font-size: var(--fontSizeBase300, 14px);
-      color: var(--colorNeutralForeground1, #242424);
-      cursor: pointer;
-    }
-    .sample-btn--primary {
-      background: var(--colorBrandBackground, #0078d4);
-      color: #fff;
-      border-color: transparent;
-      font-weight: 600;
-    }
-    .sample-input {
-      display: block;
-      width: 100%;
-      margin-top: 8px;
-      padding: 4px 8px;
-      border: 1px solid var(--colorNeutralStroke1, #d1d1d1);
-      border-radius: var(--borderRadiusMedium, 4px);
-      font-size: var(--fontSizeBase300, 14px);
-      background: var(--colorNeutralBackground1, #fff);
-      color: var(--colorNeutralForeground1, #242424);
-    }
+    .event-log-entry .tag--toast { background: #1a3a2a; color: #4caf50; }
+    .event-log-entry .tag--emit { background: #1a2a3a; color: #4dabf5; }
+    .event-log-entry .tag--badge { background: #3a2a1a; color: #f5a623; }
+    .event-log-entry .tag--cmd { background: #2a1a3a; color: #b39ddb; }
+    body.light .event-log { background: #fff; border-color: #e0e0e0; }
+    body.light .event-log-entry { border-bottom-color: #f0f0f0; color: #555; }
+
+    /* Panel size classes */
+    .panel-shell.narrow { width: 320px; }
+    .panel-shell.standard { width: 380px; }
+    .panel-shell.wide { width: 480px; }
   </style>
 </head>
 <body>
   <div class="toolbar">
     <button id="toggle-theme">Toggle Light/Dark</button>
     <button id="toggle-panel">Close Panel</button>
-    <button id="toggle-data">Add Sample Data</button>
+    <button id="reset-plugin">Reset Plugin</button>
+    <button id="resize-panel">Resize: 380px</button>
+    <button id="toggle-log">Event Log</button>
   </div>
 
+  <div class="event-log" id="event-log"></div>
+
   <div class="canvas" id="canvas">
-    <div class="canvas-inner" id="canvas-placeholder">
+    <div class="canvas-inner">
       <p>Design Canvas — Dev Harness</p>
       <p style="margin-top: 8px; font-size: 12px;">Plugin panel renders on the right →</p>
     </div>
