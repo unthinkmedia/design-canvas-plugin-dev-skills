@@ -20,13 +20,22 @@ Never in the body, footer, or toolbar.
 - The breadcrumb appears below the header or at the top of the body area
 - Button must have `aria-label="Pick element"` and `aria-pressed` reflecting the toggle state
 
+## Preferred Component
+
+Use `DCElementPicker` from `@design-canvas/ui`.
+
+**Storybook:** `patterns-elementpicker` — query Storybook MCP for current props and usage examples.
+
+Handles toggle state, overlay highlighting, auto-exit on selection, and breadcrumb display.
+Fall back to the manual example below only if the DC component is unavailable.
+
 ## Anti-patterns
 - Don't leave pick mode active after selection — always auto-exit
 - Don't use a dropdown or menu for element selection — it's a direct page interaction
 - Don't place the pick button in the body or footer
 - Don't show the full DOM path with IDs and classes by default — keep it short, expand on hover/click
 
-## Example
+## Example (fallback)
 ```tsx
 <Button
   appearance={isPicking ? "primary" : "subtle"}

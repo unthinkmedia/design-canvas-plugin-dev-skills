@@ -21,13 +21,34 @@ rather than as a list.
 - Grid container uses `role="grid"` or `role="listbox"`, items use `role="gridcell"` or `role="option"`
 - Items must have accessible names — `aria-label` or visible text below the visual
 
+## Preferred Component
+
+If `@design-canvas/ui` is available, use `GridGalleryComponent` instead of building a custom CSS grid gallery.
+
+**Storybook:** `patterns-gridgallery`
+
+```tsx
+import { GridGalleryComponent } from "@design-canvas/ui";
+
+<GridGalleryComponent
+  items={icons.map(i => ({ id: i.id, label: i.name, thumbnail: i.src }))}
+  selected={selectedId}
+  onSelect={setSelectedId}
+  minCellSize={80}
+/>
+```
+
+Props: `items`, `selected`, `onSelect`, `minCellSize`, `aria-label`.
+Handles responsive columns, hover/selected states, keyboard grid navigation, and accessible roles.
+Fall back to the manual example below only if the pattern component is unavailable.
+
 ## Anti-patterns
 - Don't use a grid for text-heavy items — use a list or table instead
 - Don't let cells become smaller than 48px — they become untappable on touch
 - Don't render hundreds of items without virtualization — paginate or lazy-load at ~100+
 - Don't mix aspect ratios in the same grid
 
-## Example
+## Example (fallback)
 ```tsx
 <div role="grid" className="gallery" aria-label="Icon gallery">
   {items.map((item) => (

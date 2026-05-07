@@ -113,6 +113,43 @@ for (const entry of fs.readdirSync(patternsDir)) {
   }
 }
 
+// ── Token lint check (no hardcoded hex in style contexts) ──
+const HEX_IN_STYLE = /#[0-9a-fA-F]{3,8}\b/g;
+for (const filePath of files) {
+  const content = fs.readFileSync(filePath, "utf-8");
+  const lines = content.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim().startsWith("//") || line.trim().startsWith("*") || line.trim().startsWith("import ")) continue;
+    const hexMatches = line.match(HEX_IN_STYLE);
+    if (hexMatches) {
+      const isStyleContext = /style|color|background|border|fill|stroke|shadow/i.test(line)
+        || /makeStyles|mergeClasses/.test(line);
+      if (isStyleContext) {
+        fail("token-no-hex", `Hardcoded hex ${hexMatches[0]} — use tokens.colorXxx`, filePath);
+      }
+    }
+  }
+}
+
+// ── Fluent-direct import check ──
+const ALLOWED_FLUENT_IMPORTS = ["Tree", "TreeItem", "TreeItemLayout", "makeStyles", "mergeClasses", "tokens"];
+for (const filePath of files) {
+  const sourceFile = project.getSourceFile(filePath);
+  if (!sourceFile) continue;
+  for (const imp of sourceFile.getImportDeclarations()) {
+    const module = imp.getModuleSpecifierValue();
+    if (module === "@fluentui/react-components") {
+      for (const named of imp.getNamedImports()) {
+        const name = named.getName();
+        if (!ALLOWED_FLUENT_IMPORTS.includes(name)) {
+          fail("import-dc-wrapper", `"${name}" imported from @fluentui/react-components — use DC wrapper from @design-canvas/ui`, filePath);
+        }
+      }
+    }
+  }
+}
+
 // ── Report ──
 const failures = results.filter((r) => r.status === "FAIL");
 const passes = results.filter((r) => r.status === "PASS");

@@ -182,6 +182,8 @@ chmod +x .github/skills/create-dc-plugin/references/verify-plugin.sh
 .github/skills/create-dc-plugin/references/verify-plugin.sh
 ```
 
+> 📦 **Ready to publish?** When you want to release your plugin to npm, use the `publish-dc-plugin` skill — it handles registry setup, versioning, and optional CI.
+
 ## Important Rules
 
 - **NEVER** hand-draw or invent SVG icon paths — use official **Fluent System Icons** from `@fluentui/svg-icons`. Fetch the SVG source from `https://unpkg.com/@fluentui/svg-icons/icons/<name>_<size>_regular.svg` (follow redirects with `curl -sL`). Hand-drawn stroke-based icons render distorted at small sizes and look inconsistent with the Fluent design language.

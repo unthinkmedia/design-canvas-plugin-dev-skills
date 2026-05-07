@@ -22,13 +22,39 @@ dependency graphs, or any parent-child structure.
 - Selected node has a visible highlight (background color)
 - Connector lines (vertical + horizontal) are optional but recommended for deep trees
 
+## Preferred Component
+
+If `@fluentui/react-components` is available, use the Fluent `Tree` / `TreeItem` / `TreeItemLayout` components instead of building a custom tree.
+
+**Storybook:** `datadisplay-tree` — query Storybook MCP for current props and usage examples.
+
+```tsx
+import { Tree, TreeItem, TreeItemLayout } from "@fluentui/react-components";
+
+<Tree aria-label="Token hierarchy">
+  <TreeItem itemType="branch">
+    <TreeItemLayout>Colors (12)</TreeItemLayout>
+    <Tree>
+      <TreeItem itemType="leaf">
+        <TreeItemLayout>colorBrandBackground</TreeItemLayout>
+      </TreeItem>
+    </Tree>
+  </TreeItem>
+</Tree>
+```
+
+The Fluent Tree handles `role="tree"`, `role="treeitem"`, `aria-expanded`, keyboard navigation (arrow keys, Enter), and indentation automatically.
+Fall back to the manual example below only when `@fluentui/react-components` is unavailable.
+
+> **Note:** `Tree`, `TreeItem`, `TreeItemLayout` are on the Fluent-direct allowlist (no DC wrapper exists). Import from `@fluentui/react-components` directly.
+
 ## Anti-patterns
 - Don't expand the entire tree on load — expand only the first level by default
 - Don't exceed 4–5 levels of depth — flatten or summarize beyond that
 - Don't use tree view for flat lists — that's overkill
 - Don't make every node a link — selection should update a detail pane, not navigate away
 
-## Example
+## Example (fallback)
 ```tsx
 function TreeNode({ node, level = 1 }: { node: TreeItem; level?: number }) {
   const [expanded, setExpanded] = useState(false);

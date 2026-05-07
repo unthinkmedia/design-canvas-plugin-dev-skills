@@ -27,6 +27,9 @@ dedicated body area.
 - Don't filter on every keystroke without debounce
 
 ## Example (with @design-canvas/ui)
+
+**Storybook:** `inputs-input--dcwrapper` — query Storybook MCP for full `DCInput` props.
+
 ```tsx
 import { DCInput } from "@design-canvas/ui";
 import { SearchRegular } from "@fluentui/react-icons";

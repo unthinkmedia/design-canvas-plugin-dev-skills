@@ -19,13 +19,28 @@ key-value tables, token lists, or contrast checker results.
 - Rounded corners (2px border-radius) for consistency with badge/pill styling
 - Never used as a button — it's a visual indicator only
 
+## Preferred Component
+
+If `@design-canvas/ui` is available, use `ColorSwatchComponent` instead of building a custom swatch.
+
+**Storybook:** `patterns-colorswatch`
+
+```tsx
+import { ColorSwatchComponent } from "@design-canvas/ui";
+
+<ColorSwatchComponent color="#0078D4" label="colorBrandBackground" />
+```
+
+This handles border visibility, sizing, and copy-on-click automatically.
+Fall back to the manual example below only if the pattern component is unavailable.
+
 ## Anti-patterns
 - Don't make swatches larger than 20px — they should feel inline, not dominant
 - Don't omit the border — white-on-white swatches disappear
 - Don't use a circle shape — square is standard in dev tools and design tools
 - Don't use the swatch as the only representation of a color — always pair with text value
 
-## Example
+## Example (fallback)
 ```tsx
 function ColorSwatch({ color }: { color: string }) {
   return (

@@ -60,7 +60,7 @@ This step is NOT optional when MCP is available. It replaces manual pattern file
 - Existing files in `src/` — how are similar surfaces structured?
 - Shared components — anything reusable already built?
 
-**If the project uses `@design-canvas/ui`:** Import all UI primitives from `@design-canvas/ui` (e.g., `DCButton`, `DCInput`, `DCDialog`, `DCTabList`, `DCBadge`, `DCSpinner`, `DCCard`, `DCSelect`, `DCSwitch`, `DCCheckbox`, `DCProvider`). Do NOT import directly from `@fluentui/react-components` — the DC wrappers ensure visual consistency and shadow DOM isolation.
+**If the project uses `@design-canvas/ui`:** Import all UI primitives from `@design-canvas/ui` (e.g., `DCProvider`, `DCButton`, `DCCompoundButton`, `DCToggleButton`, `DCInput`, `DCSelect`, `DCTextarea`, `DCCheckbox`, `DCSwitch`, `DCDialog`, `DCCard`, `DCBadge`, `DCCounterBadge`, `DCSpinner`, `DCTabList`, `DCTab`, `DCAccordionCard`, `DCAvatar`, `DCDivider`, `DCElementPicker`, `DCField`, `DCLink`, `DCMenu`, `DCMenuTrigger`, `DCMenuPopover`, `DCMenuList`, `DCMenuItem`, `DCTooltip`). Do NOT import directly from `@fluentui/react-components` unless the component is on the Fluent-direct allowlist (`Tree`, `TreeItem`, `TreeItemLayout`, `makeStyles`, `mergeClasses`, `tokens`).
 
 > **Storybook lookup:** DC component docs are co-located with their Fluent counterparts (not in a separate "DC Components" section). Look for the `DCWrapper` story variant within each category — e.g., `Actions/Button/DCWrapper`, `Inputs/Input/DCWrapper`, `Layout/Card/DCWrapper`, `Feedback/Dialog/DCWrapper`, `Feedback/Spinner/DCWrapper`, `DataDisplay/Badge/DCWrapper`, `Navigation/TabList/DCWrapper`, `Inputs/Checkbox/DCWrapper`, `Inputs/Switch/DCWrapper`, `Inputs/Select/DCWrapper`. DCProvider lives at `Utilities/DCProvider`.
 
@@ -99,6 +99,25 @@ pattern file's guidance exactly.
 - If MCP returned component info → use the exact prop signatures from MCP
 - If neither → use whatever library the project already uses
 
+**Register custom compositions in DESIGN.md:**
+If the build produces a custom visual element that combines multiple tokens
+and has no corresponding DC wrapper, add it to `DESIGN.md`'s `components:` section.
+
+A composition qualifies when:
+- It applies 2+ tokens (color, spacing, radius, etc.) to a single visual unit
+- No DC wrapper component already handles it (e.g., don't register a button — use `DCButton`)
+- It will be reused or referenced elsewhere in the plugin
+
+Format:
+```yaml
+  my-composition:
+    backgroundColor: tokens.colorNeutralBackground2
+    rounded: tokens.borderRadiusLarge
+    padding: 24px
+```
+
+Do NOT add entries for standard DC components — those are documented in Storybook.
+
 ### 5. Validate
 
 After building, run the validators:
@@ -116,6 +135,28 @@ component matches a component listed in the MCP manifest. If you imported
 a component that MCP doesn't know about, you may be using a stale or
 non-existent API.
 
+**Token cross-check:** Verify that any color, spacing, or typography values
+used in the generated code reference Fluent semantic token names (via
+`tokens.colorXxx`, `tokens.spacingXxx`, or the equivalent CSS variable).
+Never use raw hex values — they drift from the runtime theme. If a token
+is needed, confirm it exists in the `@design-canvas/ui` exported theme
+(or in `DESIGN.md` for plugin-specific compositions).
+
+### 6. Separation of Concerns — What Each Source Owns
+
+| Source | Owns | Does NOT own |
+|--------|------|-------------|
+| **Pattern files** (`.github/patterns/`) | Placement, structure, ARIA, anti-patterns, Storybook story ID | Component prop details, token values |
+| **Storybook MCP** | Component prop API, slot names, live examples | Layout rules, placement within a surface |
+| **DESIGN.md** | Plugin-specific compositions (custom visuals with no DC wrapper) | Token values, standard component styling |
+| **@design-canvas/ui** | Runtime theme (token values), shadow DOM isolation, component implementations | When/where to use each component |
+
+When there's a conflict:
+- **Props/API:** Storybook MCP wins over pattern file inline examples
+- **Token values:** `@design-canvas/ui` theme is the sole source — DESIGN.md references tokens by name, never by value
+- **Placement/structure:** Pattern files are authoritative — Storybook doesn't know about page layout
+- **Custom compositions:** DESIGN.md is authoritative — if it defines `drop-zone` or `filter-pill`, use those token combinations
+
 ## Important
 
 - The plan is mandatory. Never skip it.
@@ -129,3 +170,5 @@ non-existent API.
 - **Recipe patterns depend on primitives** — when using a recipe, verify that all its
   `composedOf` primitives are also correctly implemented.
 - **Deprecated patterns** (status: deprecated) must not be used. Check the `## Migration` section for the replacement.
+- **Never use hex colors in generated code** — always reference `tokens.colorXxx` or CSS variables.
+  The runtime theme may differ from DESIGN.md values (VS Code host adapts tokens via CSS variable fallbacks).

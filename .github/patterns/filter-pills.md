@@ -26,16 +26,19 @@ Always a horizontal row. Never vertical. Never inside a dropdown.
 - Don't use pills for actions (that's a toolbar) — pills are for filtering only
 
 ## Example (with @design-canvas/ui)
+
+**Storybook:** `actions-button--dcwrapper` — query Storybook MCP for full `DCButton` props.
+
 ```tsx
 import { DCButton } from "@design-canvas/ui";
 
-<div role="tablist" className="filter-pills">
+<div role="group" aria-label="Filter by category" className="filter-pills">
   {["All", ...categories].map(cat => (
     <DCButton
       key={cat}
       appearance={active === cat ? "primary" : "outline"}
       size="small"
-      aria-selected={active === cat}
+      aria-pressed={active === cat}
       onClick={() => setActive(cat)}
     >
       {cat}
@@ -46,13 +49,12 @@ import { DCButton } from "@design-canvas/ui";
 
 ## Example (vanilla)
 ```tsx
-<div role="tablist" className="filter-pills">
+<div role="group" aria-label="Filter by category" className="filter-pills">
   {["All", ...categories].map(cat => (
     <Button
       key={cat}
-      role="tab"
       appearance={active === cat ? "primary" : "outline"}
-      aria-selected={active === cat}
+      aria-pressed={active === cat}
       onClick={() => setActive(cat)}
       size="small"
     >

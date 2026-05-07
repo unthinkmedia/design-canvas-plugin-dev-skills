@@ -18,13 +18,33 @@ nothing to show.
 - Optional: a single CTA button if there's an obvious next action ("Run Scan", "Pick Element")
 - The message should suggest what the user can do — not just state the emptiness
 
+## Preferred Component
+
+If `@design-canvas/ui` is available, use `EmptyStateComponent` instead of building custom empty state markup.
+
+**Storybook:** `patterns-emptystate`
+
+```tsx
+import { EmptyStateComponent } from "@design-canvas/ui";
+
+<EmptyStateComponent
+  icon={<SearchRegular />}
+  message="No sources added yet"
+  action={{ label: "Add Source", onClick: handleAddSource }}
+/>
+```
+
+Props: `icon`, `message`, `description`, `action` (optional CTA button).
+Handles centering, spacing, icon sizing, and accessible text automatically.
+Fall back to the manual example below only if the pattern component is unavailable.
+
 ## Anti-patterns
 - Don't show empty state AND a partial list at the same time
 - Don't use empty state for loading (use a spinner/skeleton instead)
 - Don't make the empty state icon larger than 48px — it shouldn't dominate
 - Don't use generic messages like "Nothing here" — be specific to context
 
-## Example
+## Example (fallback)
 ```tsx
 <div className="empty-state">
   <SearchIcon className="empty-icon" />

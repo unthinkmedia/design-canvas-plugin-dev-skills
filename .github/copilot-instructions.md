@@ -13,12 +13,36 @@ This means:
 
 Never skip directly to coding UI.
 
-## HARD RULE: Use @design-canvas/ui for all component primitives
+## HARD RULE: @design-canvas/ui is the runtime source of truth
 
-When the project has `@design-canvas/ui` installed (check `package.json`):
+The `@design-canvas/ui` library owns the canonical token values and component APIs for this project.
+
+### Token authority chain
+1. **@design-canvas/ui theme** (`lightTheme` / `darkTheme`) — the runtime source of truth for all token values
+2. **Storybook MCP** — the live prop API for all DC components; authoritative over inline examples in pattern files
+3. **Pattern files** — reference tokens by Fluent semantic name (e.g., `tokens.colorBrandBackground`), never by hex value
+4. **DESIGN.md** — documents only plugin-specific compositions; references tokens by name, never contains hex values
+
+### Component imports
 - Import ALL UI primitives from `@design-canvas/ui` — never from `@fluentui/react-components` directly
-- Available components: `DCProvider`, `DCButton`, `DCInput`, `DCSelect`, `DCTextarea`, `DCCheckbox`, `DCSwitch`, `DCDialog`, `DCCard`, `DCBadge`, `DCCounterBadge`, `DCSpinner`, `DCTabList`, `DCTab`
+- Available DC wrappers: `DCProvider`, `DCButton`, `DCCompoundButton`, `DCToggleButton`, `DCInput`, `DCSelect`, `DCTextarea`, `DCCheckbox`, `DCSwitch`, `DCDialog`, `DCCard`, `DCBadge`, `DCCounterBadge`, `DCSpinner`, `DCTabList`, `DCTab`, `DCAccordionCard`, `DCAvatar`, `DCDivider`, `DCElementPicker`, `DCField`, `DCLink`, `DCMenu`, `DCMenuTrigger`, `DCMenuPopover`, `DCMenuList`, `DCMenuItem`, `DCMenuItemCheckbox`, `DCMenuItemRadio`, `DCMenuGroup`, `DCMenuGroupHeader`, `DCMenuDivider`, `DCTooltip`
 - Available themes: `import { lightTheme, darkTheme } from "@design-canvas/ui/theme"`
-- The DC components ensure shadow DOM isolation and visual consistency for Design Canvas plugins
+
+### Fluent-direct allowlist (no DC wrapper exists)
+These components may be imported directly from `@fluentui/react-components`:
+- `Tree`, `TreeItem`, `TreeItemLayout` — hierarchical data display
+- `makeStyles`, `mergeClasses`, `tokens` — styling utilities
+
+All other Fluent imports are PROHIBITED. If you need a component not on this list, check whether a DC wrapper exists first via Storybook MCP.
+
+### Storybook MCP integration
 - If the Storybook MCP server is available (`.vscode/mcp.json`), query it for component props and examples
+- **Storybook is authoritative for component API** — if a pattern file's inline example conflicts with Storybook docs, Storybook wins
 - **Storybook structure:** DC components are documented as `DCWrapper` stories within their category (e.g., `Actions/Button/DCWrapper`, `Inputs/Input/DCWrapper`). There is NO separate "DC Components" section — look for the DCWrapper variant in each component's story file.
+
+### DESIGN.md scope — plugin compositions only
+- DESIGN.md documents **only** plugin-specific visual compositions (custom elements with no DC wrapper)
+- It does NOT contain token values — those live in `@design-canvas/ui/theme` at runtime
+- Compositions reference tokens by semantic name (e.g., `tokens.colorBrandBackground`), never hex values
+- For standard DC components (buttons, cards, badges, tabs, inputs), use the DC wrapper directly — they are NOT in DESIGN.md
+- Only add a composition to DESIGN.md when you create a custom visual element that combines multiple tokens in a way unique to this plugin

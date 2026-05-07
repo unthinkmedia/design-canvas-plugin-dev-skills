@@ -20,13 +20,34 @@ can appear as a subtle button in the header actions area.
 - For large exports, show brief progress or "Exporting..." state on the button
 - If multiple formats are available, use a split button or a small dropdown menu
 
+## Preferred Component
+
+If `@design-canvas/ui` is available, use `ExportComponent` instead of building a custom export button.
+
+**Storybook:** `patterns-export`
+
+```tsx
+import { ExportComponent } from "@design-canvas/ui";
+
+<ExportComponent
+  data={designMdContent}
+  filename="DESIGN-2026-05-07.md"
+  format="md"
+  formats={["md", "json"]}
+/>
+```
+
+Props: `data`, `filename`, `format`, `formats` (multi-format split button), `onExport` callback.
+Handles download trigger, format selection, button state feedback, and file naming.
+Fall back to the manual example below only if the pattern component is unavailable.
+
 ## Anti-patterns
 - Don't open a "Save As" dialog — use programmatic download with `<a download>`
 - Don't use "Download" as the label — use "Export [format]" for clarity
 - Don't export silently with no feedback — at minimum swap button text briefly
 - Don't put export as the primary (right-aligned) footer action unless it's the ONLY action
 
-## Example
+## Example (fallback)
 ```tsx
 function ExportButton({ data, filename, format }: ExportProps) {
   const [exporting, setExporting] = useState(false);
