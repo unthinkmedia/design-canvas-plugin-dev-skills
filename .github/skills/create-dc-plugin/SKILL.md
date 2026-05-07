@@ -138,7 +138,7 @@ showCopilotOnboarding(ctx.services.copilot, ctx.services.storage, {
 
 Plugins render into `ctx.mountPoint` (an HTMLElement inside a shadow DOM panel). Key patterns:
 
-1. **Theme-aware rendering** — compute color tokens from `ctx.isDark` at activation time
+1. **Theme-aware rendering (MANDATORY)** — `ctx.isDark` MUST be stored in reactive state (e.g., zustand store) and used to switch themes dynamically. Never hardcode a single theme.
 2. **Tab-based navigation** — use `<button>` elements with data attributes and re-render on tab switch
 3. **Stateful re-render** — store state in closure variables, call a `render()` function that sets `ctx.mountPoint.innerHTML` and then calls `bindEvents()`
 4. **Event delegation** — after each `innerHTML` render, query-select interactive elements and attach listeners
@@ -149,15 +149,45 @@ Plugins render into `ctx.mountPoint` (an HTMLElement inside a shadow DOM panel).
 
 For React-based plugins, install `@design-canvas/ui` as a dependency. It provides shadow-DOM-aware components:
 
+**⚠️ CRITICAL: Theme must be reactive, not static.**
+
 ```tsx
-import { DCProvider, DCButton, DCInput, DCDialog, DCCard, DCBadge, DCSpinner, DCTabList, DCTab } from "@design-canvas/ui";
+// ❌ WRONG — hardcoded theme, won't respond to host theme changes
+import { lightTheme } from "@design-canvas/ui/theme";
+<DCProvider theme={lightTheme}>
+
+// ✅ CORRECT — reactive theme from state store
+import { lightTheme, darkTheme } from "@design-canvas/ui/theme";
+const isDark = useStore((s) => s.isDark);
+<DCProvider theme={isDark ? darkTheme : lightTheme}>
+```
+
+**Required wiring pattern (React + zustand):**
+
+1. Add `isDark: boolean` to your state interface and store
+2. Add `setIsDark(isDark: boolean): void` action
+3. In `activate()`, call `useStore.getState().setIsDark(ctx.isDark ?? true)` BEFORE mounting React
+4. In your root `App` component, read `useStore((s) => s.isDark)` and pass to `DCProvider`
+5. Always import BOTH `lightTheme` and `darkTheme` — never just one
+
+```tsx
+// In activate():
+useStore.getState().setIsDark(ctx.isDark ?? true);
+root = createRoot(mountPoint);
+root.render(<App />);
+
+// In App.tsx:
+import { DCProvider } from "@design-canvas/ui";
 import { lightTheme, darkTheme } from "@design-canvas/ui/theme";
 
-// In your React render tree:
-<DCProvider theme={ctx.isDark ? darkTheme : lightTheme} shadowRoot={ctx.mountPoint.getRootNode() as ShadowRoot}>
-  {/* All DC components work correctly inside shadow DOM */}
-  <DCButton appearance="primary" onClick={handleAction}>Run</DCButton>
-</DCProvider>
+export const App = () => {
+  const isDark = useStore((s) => s.isDark);
+  return (
+    <DCProvider theme={isDark ? darkTheme : lightTheme} shadowRoot={ctx.mountPoint.getRootNode() as ShadowRoot}>
+      {/* ... */}
+    </DCProvider>
+  );
+};
 ```
 
 The DC components handle Fluent UI version isolation — plugins don't conflict with each other or the host page even if different Fluent versions are in use.

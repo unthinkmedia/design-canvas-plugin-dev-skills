@@ -38,6 +38,13 @@
     "version": 1,
     "event": "postToolUse",
     "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "bash .github/hooks/theme-guard.sh",
+    "description": "Rejects hardcoded single-theme DCProvider (must use reactive isDark ternary)"
+  },
+  {
+    "version": 1,
+    "event": "postToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
     "command": "bash .github/hooks/test-reminder.sh",
     "description": "Non-blocking reminder to test locally after UI file edits"
   }

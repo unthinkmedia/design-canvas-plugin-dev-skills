@@ -173,6 +173,94 @@ for (const [field, value] of Object.entries(REQUIRED_FIELDS)) {
   }
 }
 
+// ── DevDependency checks (must be in package.json AND installed) ─────────────
+const REQUIRED_DEV_DEPS = ['vite', 'tsup', 'typescript', '@types/react', '@types/react-dom', '@design-canvas/toolbox'];
+
+console.log(`\n${CYAN}DevDependencies:${NC}`);
+const devDeps = pkg.devDependencies || {};
+const missingDevDeps = [];
+
+for (const dep of REQUIRED_DEV_DEPS) {
+  const inPkgJson = !!devDeps[dep] || !!pkg.peerDependencies?.[dep];
+  const installed = fs.existsSync(path.join(ROOT, 'node_modules', dep));
+
+  if (inPkgJson && installed) {
+    console.log(`  ${GREEN}✓${NC} ${dep} (listed + installed)`);
+  } else if (inPkgJson && !installed) {
+    missing++;
+    if (FIX) {
+      missingDevDeps.push(dep);
+      console.log(`  ${YELLOW}~${NC} ${dep} — listed in package.json but not installed ${YELLOW}(will npm install)${NC}`);
+    } else {
+      console.log(`  ${RED}✗${NC} ${dep} — listed in package.json but not installed (run npm install)`);
+    }
+  } else {
+    missing++;
+    missingDevDeps.push(dep);
+    if (FIX) {
+      fixed++;
+      console.log(`  ${GREEN}+${NC} ${dep} ${YELLOW}(will add + install)${NC}`);
+    } else {
+      console.log(`  ${RED}✗${NC} ${dep} — missing from devDependencies`);
+    }
+  }
+}
+
+// ── Runtime dependency checks (must be in dependencies AND installed) ────────
+const REQUIRED_DEPS = ['react', 'react-dom', '@design-canvas/ui'];
+
+console.log(`\n${CYAN}Dependencies (runtime):${NC}`);
+const deps = pkg.dependencies || {};
+const missingDeps = [];
+
+for (const dep of REQUIRED_DEPS) {
+  const inPkgJson = !!deps[dep];
+  const installed = fs.existsSync(path.join(ROOT, 'node_modules', dep));
+
+  if (inPkgJson && installed) {
+    console.log(`  ${GREEN}✓${NC} ${dep} (listed + installed)`);
+  } else if (inPkgJson && !installed) {
+    missing++;
+    if (FIX) {
+      missingDeps.push(dep);
+      console.log(`  ${YELLOW}~${NC} ${dep} — listed but not installed ${YELLOW}(will npm install)${NC}`);
+    } else {
+      console.log(`  ${RED}✗${NC} ${dep} — listed but not installed (run npm install)`);
+    }
+  } else {
+    missing++;
+    missingDeps.push(dep);
+    if (FIX) {
+      fixed++;
+      console.log(`  ${GREEN}+${NC} ${dep} ${YELLOW}(will add + install)${NC}`);
+    } else {
+      console.log(`  ${RED}✗${NC} ${dep} — missing from dependencies`);
+    }
+  }
+}
+
+// ── Storybook MCP config check (non-blocking, advisory) ─────────────────────
+console.log(`\n${CYAN}Storybook MCP:${NC}`);
+const mcpConfigPath = path.join(ROOT, '.vscode', 'mcp.json');
+if (fs.existsSync(mcpConfigPath)) {
+  try {
+    const mcpConfig = JSON.parse(fs.readFileSync(mcpConfigPath, 'utf8'));
+    const servers = mcpConfig.servers || mcpConfig.mcpServers || {};
+    const hasStorybook = Object.keys(servers).some(k => k.toLowerCase().includes('storybook'));
+    if (hasStorybook) {
+      console.log(`  ${GREEN}✓${NC} Storybook MCP server configured in .vscode/mcp.json`);
+    } else {
+      console.log(`  ${YELLOW}⚠${NC} .vscode/mcp.json exists but no Storybook server found`);
+      console.log(`    Add a storybook entry to enable component API lookups during build`);
+    }
+  } catch {
+    console.log(`  ${YELLOW}⚠${NC} .vscode/mcp.json exists but could not be parsed`);
+  }
+} else {
+  console.log(`  ${YELLOW}⚠${NC} No .vscode/mcp.json — Storybook MCP not configured`);
+  console.log(`    Without it, the agent cannot query live component props during surface-composer builds`);
+}
+
 // Apply package.json fixes
 if (FIX && (Object.keys(missingScripts).length > 0 || Object.keys(missingFields).length > 0)) {
   const pkgPath = path.join(ROOT, 'package.json');
@@ -188,6 +276,34 @@ if (FIX && (Object.keys(missingScripts).length > 0 || Object.keys(missingFields)
   }
 
   fs.writeFileSync(pkgPath, JSON.stringify(updated, null, 2) + '\n', 'utf8');
+}
+
+// Install missing devDependencies
+if (FIX && missingDevDeps.length > 0) {
+  const { execSync } = require('child_process');
+  const depsToInstall = missingDevDeps.join(' ');
+  console.log(`\n${CYAN}Installing devDeps:${NC} npm install -D ${depsToInstall}`);
+  try {
+    execSync(`npm install -D ${depsToInstall}`, { cwd: ROOT, stdio: 'pipe' });
+    fixed += missingDevDeps.length;
+    console.log(`  ${GREEN}✓${NC} DevDependencies installed successfully`);
+  } catch (err) {
+    console.log(`  ${RED}✗${NC} Install failed — run manually: npm install -D ${depsToInstall}`);
+  }
+}
+
+// Install missing runtime dependencies
+if (FIX && missingDeps.length > 0) {
+  const { execSync } = require('child_process');
+  const depsToInstall = missingDeps.join(' ');
+  console.log(`\n${CYAN}Installing deps:${NC} npm install ${depsToInstall}`);
+  try {
+    execSync(`npm install ${depsToInstall}`, { cwd: ROOT, stdio: 'pipe' });
+    fixed += missingDeps.length;
+    console.log(`  ${GREEN}✓${NC} Dependencies installed successfully`);
+  } catch (err) {
+    console.log(`  ${RED}✗${NC} Install failed — run manually: npm install ${depsToInstall}`);
+  }
 }
 
 // ── Summary ─────────────────────────────────────────────────────────────────
