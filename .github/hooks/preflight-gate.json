@@ -33,5 +33,12 @@
     "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
     "command": "node .github/hooks/token-guard.cjs",
     "description": "Rejects hardcoded hex colors and px spacing (use tokens)"
+  },
+  {
+    "version": 1,
+    "event": "postToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "bash .github/hooks/test-reminder.sh",
+    "description": "Non-blocking reminder to test locally after UI file edits"
   }
 ]

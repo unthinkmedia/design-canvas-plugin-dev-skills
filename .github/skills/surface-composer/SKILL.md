@@ -142,7 +142,26 @@ Never use raw hex values — they drift from the runtime theme. If a token
 is needed, confirm it exists in the `@design-canvas/ui` exported theme
 (or in `DESIGN.md` for plugin-specific compositions).
 
-### 6. Separation of Concerns — What Each Source Owns
+### 6. Prompt for Local Testing (MANDATORY)
+
+After validation passes, **ALWAYS** prompt the user to test locally before considering the surface complete:
+
+> 🧪 **Ready to test!** Run `npm run dev:ui` to see your plugin in the dev harness.
+>
+> Check:
+> - [ ] Light and dark mode (toggle in toolbar)
+> - [ ] All interactive elements respond correctly
+> - [ ] Empty state displays when no data is present
+> - [ ] Panel resizes gracefully
+>
+> Let me know what you'd like to adjust.
+
+**Do NOT** skip this step. Do NOT say "done" or summarize the build without offering the local test command.
+The developer must visually verify the surface before it's considered complete.
+
+If the developer reports issues after testing, fix them and re-run validation before prompting to test again.
+
+### 7. Separation of Concerns — What Each Source Owns
 
 | Source | Owns | Does NOT own |
 |--------|------|-------------|
