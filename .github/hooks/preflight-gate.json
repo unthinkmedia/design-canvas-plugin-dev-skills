@@ -3,6 +3,35 @@
     "version": 1,
     "event": "preToolUse",
     "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
-    "command": "bash .github/hooks/preflight-gate.sh"
+    "command": "bash .github/hooks/preflight-gate.sh",
+    "description": "Blocks src/ edits if scaffold is incomplete"
+  },
+  {
+    "version": 1,
+    "event": "preToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "bash .github/hooks/plan-gate.sh",
+    "description": "Blocks src/ui/ edits unless surface-composer plan is confirmed"
+  },
+  {
+    "version": 1,
+    "event": "postToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "bash .github/hooks/import-guard.sh",
+    "description": "Rejects prohibited @fluentui/react-components imports"
+  },
+  {
+    "version": 1,
+    "event": "postToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "bash .github/hooks/shadow-dom-guard.sh",
+    "description": "Rejects document.head style injection (shadow DOM violation)"
+  },
+  {
+    "version": 1,
+    "event": "postToolUse",
+    "tools": ["create_file", "replace_string_in_file", "multi_replace_string_in_file", "createFile", "editFiles"],
+    "command": "node .github/hooks/token-guard.cjs",
+    "description": "Rejects hardcoded hex colors and px spacing (use tokens)"
   }
 ]
