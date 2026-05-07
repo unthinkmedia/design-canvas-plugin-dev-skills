@@ -1,3 +1,12 @@
+---
+tier: recipe
+version: 1
+since: 2026-05-07
+status: stable
+composedOf:
+  - export
+---
+
 # Action Footer
 
 ## Placement
@@ -48,7 +57,21 @@ which Fluent renders as a horizontal row pinned at the bottom.
 </DialogActions>
 ```
 
-## Example
+## Example (with @design-canvas/ui)
+```tsx
+import { DCButton } from "@design-canvas/ui";
+
+<footer className="action-footer">
+  <div className="footer-secondary">
+    <DCButton appearance="subtle" icon={<ExportIcon />}>Export MD</DCButton>
+  </div>
+  <div className="footer-primary">
+    <DCButton appearance="primary" icon={<PlayIcon />}>Run All</DCButton>
+  </div>
+</footer>
+```
+
+## Example (vanilla)
 ```tsx
 <footer className="action-footer">
   <div className="footer-secondary">

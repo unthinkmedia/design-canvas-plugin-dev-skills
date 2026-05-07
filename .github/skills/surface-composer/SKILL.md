@@ -31,12 +31,12 @@ First, propose a plan:
 Present this as a short table:
 
 > **Plan:**
-> | Pattern | Placement |
-> |---|---|
-> | Search | Top of content area |
-> | Filter pills | Below search |
-> | Expandable cards | Body |
-> | Bulk action (Re-scan) | Footer, right-aligned |
+> | Pattern | Tier | Placement |
+> |---|---|---|
+> | Search | primitive | Top of content area |
+> | Filter pills | primitive | Below search |
+> | Expandable cards | recipe | Body |
+> | Action footer | recipe | Footer, right-aligned |
 >
 > **Custom:** axe-core scan results, WCAG rule details, element highlighting
 >
@@ -44,35 +44,58 @@ Present this as a short table:
 
 Wait for the user to confirm or adjust before building.
 
-### 2. Check the Codebase
+### 2. Discover Available Components (MANDATORY)
 
-Before building, look at:
+**If the Storybook MCP server is configured** (check `.vscode/mcp.json` for a `storybook` entry):
 
-- `package.json` — what component library is available? (Fluent, MUI, Radix, native, custom)
-- Existing files in `src/` — how are similar surfaces structured in this project?
-- Existing components — are there shared components you should reuse?
+1. Call `list-all-documentation` to get the full component manifest
+2. For each pattern in your plan, call `get-component-info` to get exact props, slots, and examples
+3. Use the MCP-returned component signatures as the canonical API — do NOT guess props
 
-Match the project's existing conventions. Don't introduce new libraries or patterns that conflict with what's already there.
+This step is NOT optional when MCP is available. It replaces manual pattern file reading for component API details.
+
+**If MCP is NOT available**, fall back to:
+
+- `package.json` — what component library is available?
+- Existing files in `src/` — how are similar surfaces structured?
+- Shared components — anything reusable already built?
+
+**If the project uses `@design-canvas/ui`:** Import all UI primitives from `@design-canvas/ui` (e.g., `DCButton`, `DCInput`, `DCDialog`, `DCTabList`, `DCBadge`, `DCSpinner`, `DCCard`, `DCSelect`, `DCSwitch`, `DCCheckbox`, `DCProvider`). Do NOT import directly from `@fluentui/react-components` — the DC wrappers ensure visual consistency and shadow DOM isolation.
 
 ### 3. Read Relevant Patterns
 
 For each common pattern in your plan, read the corresponding file in
-`.github/patterns/` (shared pattern directory at the repo root). Follow the guidance there.
+`.github/patterns/` (shared pattern directory at the repo root).
 
-Pattern files describe:
-- Where the pattern goes (placement)
-- What it must have (requirements)
-- What it must NOT do (anti-patterns)
-- A code example from this project
+Pattern files now include YAML frontmatter with metadata:
+```yaml
+---
+tier: primitive | recipe    # Primitive = single component, Recipe = composition
+version: 1                  # Increments on breaking changes
+since: 2026-05-07          # When this version was introduced
+status: stable | deprecated # Deprecated patterns include migration notes
+composedOf:                 # Recipes list which primitives they use
+  - search
+  - filter-pills
+---
+```
 
-If no pattern file exists for something, build it using your best judgment
-and the project's existing conventions.
+**For recipes:** Check that ALL composed primitives are also followed.
+A recipe validator will fail if its constituent primitives are violated.
+
+**For deprecated patterns:** The file will contain a `## Migration` section.
+Follow the migration guidance instead of the deprecated example.
 
 ### 4. Build
 
 Build the surface. The body content is yours to create freely — make it
 good. But for every common pattern you declared in the plan, follow the
 pattern file's guidance exactly.
+
+**Import rules:**
+- If `@design-canvas/ui` is installed → use DC components exclusively
+- If MCP returned component info → use the exact prop signatures from MCP
+- If neither → use whatever library the project already uses
 
 ### 5. Validate
 
@@ -86,6 +109,11 @@ If any check fails, fix it before presenting the result to the user.
 The validator checks only the strict constraints from pattern files —
 it does not judge the generative body content.
 
+**MCP cross-check:** If MCP was used in Step 2, verify that every imported
+component matches a component listed in the MCP manifest. If you imported
+a component that MCP doesn't know about, you may be using a stale or
+non-existent API.
+
 ## Important
 
 - The plan is mandatory. Never skip it.
@@ -94,3 +122,8 @@ it does not judge the generative body content.
 - When in doubt about a convention, look at existing code in the project first.
 - If the user says "save this as a pattern," delegate to the **pattern-registry** skill
   to extract and save it to `.github/patterns/`. Surface Composer reads patterns but does not write them.
+- **MCP is the preferred source for component APIs** — pattern .md files describe layout/placement rules,
+  MCP provides live component signatures. Use both together.
+- **Recipe patterns depend on primitives** — when using a recipe, verify that all its
+  `composedOf` primitives are also correctly implemented.
+- **Deprecated patterns** (status: deprecated) must not be used. Check the `## Migration` section for the replacement.

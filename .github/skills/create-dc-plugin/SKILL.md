@@ -111,6 +111,23 @@ Plugins render into `ctx.mountPoint` (an HTMLElement inside a shadow DOM panel).
 
 > **Shadow DOM constraint:** Styles injected into `document.head` won't reach the panel. All styles must be inline or injected into `ctx.mountPoint` directly.
 
+#### Using @design-canvas/ui (React-based plugins)
+
+For React-based plugins, install `@design-canvas/ui` as a dependency. It provides shadow-DOM-aware components:
+
+```tsx
+import { DCProvider, DCButton, DCInput, DCDialog, DCCard, DCBadge, DCSpinner, DCTabList, DCTab } from "@design-canvas/ui";
+import { lightTheme, darkTheme } from "@design-canvas/ui/theme";
+
+// In your React render tree:
+<DCProvider theme={ctx.isDark ? darkTheme : lightTheme} shadowRoot={ctx.mountPoint.getRootNode() as ShadowRoot}>
+  {/* All DC components work correctly inside shadow DOM */}
+  <DCButton appearance="primary" onClick={handleAction}>Run</DCButton>
+</DCProvider>
+```
+
+The DC components handle Fluent UI version isolation — plugins don't conflict with each other or the host page even if different Fluent versions are in use.
+
 ### Phase 5: Register External Commands
 
 For MCP/postMessage access, register commands:

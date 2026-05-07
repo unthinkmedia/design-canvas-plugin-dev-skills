@@ -1,3 +1,10 @@
+---
+tier: primitive
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Toolbar / Mode Switcher
 
 ## Placement

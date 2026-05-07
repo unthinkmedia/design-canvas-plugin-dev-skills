@@ -1,3 +1,10 @@
+---
+tier: recipe
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Tree View
 
 ## Placement

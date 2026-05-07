@@ -1,3 +1,10 @@
+---
+tier: recipe
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Tab Panel
 
 ## Placement
@@ -20,7 +27,26 @@ Tabs define the top-level content sections within a surface.
 - Don't lazy-load tab content if the data is already available — switch should feel instant
 - Don't use tabs for sequential steps — that's a wizard/stepper
 
-## Example
+## Example (with @design-canvas/ui)
+```tsx
+import { DCTabList, DCTab } from "@design-canvas/ui";
+
+<DCTabList defaultSelectedValue={activeTab} onTabSelect={(_, data) => setActiveTab(data.value)}>
+  {tabs.map((tab) => (
+    <DCTab key={tab.id} value={tab.id} icon={tab.icon}>
+      {tab.label}
+    </DCTab>
+  ))}
+</DCTabList>
+<div role="tabpanel">
+  {tabContent[activeTab]}
+</div>
+```
+
+Note: `DCTabList` from `@design-canvas/ui` handles `role="tablist"`, `role="tab"`,
+`aria-selected`, and keyboard navigation automatically. Prefer it over manual implementations.
+
+## Example (vanilla)
 ```tsx
 <div role="tablist" aria-label="Inspector views">
   {tabs.map((tab) => (

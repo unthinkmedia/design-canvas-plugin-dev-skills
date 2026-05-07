@@ -1,3 +1,13 @@
+---
+tier: recipe
+version: 1
+since: 2026-05-07
+status: stable
+composedOf:
+  - copy-action
+  - color-swatch
+---
+
 # Key-Value Property Table
 
 ## Placement

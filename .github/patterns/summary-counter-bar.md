@@ -1,3 +1,12 @@
+---
+tier: recipe
+version: 1
+since: 2026-05-07
+status: stable
+composedOf:
+  - severity-badges
+---
+
 # Summary Counter Bar
 
 ## Placement

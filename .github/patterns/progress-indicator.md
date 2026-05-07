@@ -1,3 +1,10 @@
+---
+tier: primitive
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Progress Indicator
 
 ## Placement
@@ -29,7 +36,27 @@ operations with known progress, use a determinate bar.
 - Don't stack multiple progress indicators
 - Don't show a progress bar inside a button (use "Loading…" text swap on the button instead)
 
-## Example
+## Example (with @design-canvas/ui)
+```tsx
+import { DCSpinner, DCButton } from "@design-canvas/ui";
+
+// Indeterminate spinner
+<div className="progress-overlay" role="status" aria-label="Scanning page">
+  <DCSpinner size="medium" label="Scanning…" />
+  <DCButton appearance="subtle" size="small" onClick={onCancel}>Cancel</DCButton>
+</div>
+
+// Determinate bar — use ProgressBar from Fluent directly (no DC wrapper needed)
+import { ProgressBar } from "@fluentui/react-components";
+
+<ProgressBar
+  value={progress / 100}
+  aria-label={`Optimizing: ${progress}%`}
+/>
+<span className="progress-text">{progress}%</span>
+```
+
+## Example (vanilla)
 ```tsx
 // Indeterminate spinner
 <div className="progress-overlay" role="status" aria-label="Scanning page">

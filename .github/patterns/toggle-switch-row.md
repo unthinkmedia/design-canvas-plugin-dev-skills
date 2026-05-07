@@ -1,3 +1,10 @@
+---
+tier: primitive
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Toggle Switch Row
 
 ## Placement
@@ -19,7 +26,24 @@ vertically as a list of on/off options.
 - Don't place switches on the left side — label left, switch right is the standard
 - Don't use toggles for mutually exclusive options — that's radio buttons
 
-## Example
+## Example (with @design-canvas/ui)
+```tsx
+import { DCSwitch } from "@design-canvas/ui";
+
+<div className="toggle-row">
+  <DCSwitch
+    label="RTL Mode"
+    labelPosition="before"
+    checked={rtlEnabled}
+    onChange={(_, data) => setRtlEnabled(data.checked)}
+  />
+</div>
+```
+
+Note: `DCSwitch` from `@design-canvas/ui` handles `role="switch"`, `aria-checked`,
+and label association automatically. Prefer it over manual implementations.
+
+## Example (vanilla)
 ```tsx
 <div className="toggle-row">
   <div className="toggle-text">

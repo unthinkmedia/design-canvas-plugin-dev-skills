@@ -42,6 +42,15 @@ Both files are **required** when adding a pattern.
 #### `<name>.md` template
 
 ```markdown
+---
+tier: primitive | recipe
+version: 1
+since: YYYY-MM-DD
+status: stable
+composedOf:          # Only for recipes — list primitives this recipe uses
+  - primitive-name
+---
+
 # Pattern Name
 
 ## Placement
@@ -53,13 +62,26 @@ Where this pattern goes in a surface (e.g., "First child of content area").
 ## Anti-patterns
 - Bullet list of must-nots
 
-## Example
+## Example (with @design-canvas/ui)
 \`\`\`tsx
-// Concrete code example from this project
+// Example using DC wrapper components (preferred for plugin developers)
+\`\`\`
+
+## Example (vanilla)
+\`\`\`tsx
+// Example using raw Fluent or native HTML (fallback)
 \`\`\`
 ```
 
-All four sections are required. Keep each section concise and concrete.
+**Frontmatter fields:**
+- `tier`: `primitive` (single component) or `recipe` (composition of primitives)
+- `version`: integer, increment on breaking changes to the pattern
+- `since`: date this version was introduced
+- `status`: `stable` or `deprecated`
+- `composedOf`: (recipes only) which primitives this recipe depends on
+
+All sections are required. Keep each section concise and concrete.
+Both example blocks are required — DC and vanilla.
 
 #### `<name>.validator.cjs` template
 
@@ -131,20 +153,23 @@ Read all files in `.github/patterns/` and present a summary table:
 
 When a pattern is no longer needed:
 
-1. Confirm with the user — "This will remove the pattern. Surfaces built
-   against it won't be validated for it anymore. Proceed?"
-2. Delete **both** files from `.github/patterns/`:
-   - `<name>.md`
-   - `<name>.validator.cjs`
-3. Note: existing surfaces that use the pattern won't break — they just
-   won't be audited against it anymore.
+1. Confirm with the user — "This will deprecate the pattern. Proceed?"
+2. **Do NOT delete the files.** Instead:
+   - Update the frontmatter: `status: deprecated`
+   - Add a `## Migration` section at the end of the `.md` explaining what to use instead
+   - Increment the `version` number
+3. The validator will still run but emit warnings instead of failures
+   for deprecated patterns.
+4. Full deletion of both files is only allowed if the user explicitly says
+   "delete" and confirms twice — deprecated patterns serve as documentation
+   for existing surfaces.
 
 ## Important
 
 - Every pattern is a **pair**: `<name>.md` + `<name>.validator.cjs`. Never
   create one without the other.
-- Every `.md` must have all four sections: Placement, Requirements,
-  Anti-patterns, Example.
+- Every `.md` must have YAML frontmatter (tier, version, since, status) plus
+  all sections: Placement, Requirements, Anti-patterns, Example (DC), Example (vanilla).
 - Every `.validator.cjs` must export a single function with the signature
   `(sourceFile, filePath, { pass, fail }) => void`.
 - The runner (`verify.cjs`) auto-discovers validators — no registration step needed.
@@ -155,3 +180,10 @@ When a pattern is no longer needed:
   Keep the structural essence.
 - If a pattern overlaps with an existing one, merge rather than create a
   near-duplicate.
+- **Storybook coverage:** After creating a new pattern, remind the user to add
+  a corresponding story in the `design-canvas-plugin-storybook` repo.
+  Run `npm run check-patterns` in that repo to verify coverage.
+- **Versioning:** When updating a pattern's requirements in a breaking way,
+  increment `version` in the frontmatter and update `since` to today's date.
+  Non-breaking additions (new anti-patterns, expanded examples) don't require
+  a version bump.

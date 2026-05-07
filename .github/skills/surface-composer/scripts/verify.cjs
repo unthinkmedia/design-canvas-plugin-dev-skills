@@ -87,6 +87,32 @@ for (const filePath of files) {
   }
 }
 
+// ── Recipe composition check ──
+// For recipes, verify that composedOf primitives are also validated
+for (const entry of fs.readdirSync(patternsDir)) {
+  if (!entry.endsWith(".md")) continue;
+  const mdContent = fs.readFileSync(path.join(patternsDir, entry), "utf-8");
+  const frontmatterMatch = mdContent.match(/^---\n([\s\S]*?)\n---/);
+  if (!frontmatterMatch) continue;
+  const fm = frontmatterMatch[1];
+  if (!fm.includes("tier: recipe")) continue;
+  const composedMatch = fm.match(/composedOf:\n((?:\s+-\s+.+\n?)+)/);
+  if (!composedMatch) continue;
+  const primitives = composedMatch[1].match(/- (.+)/g)?.map(l => l.replace("- ", "").trim()) || [];
+  const recipeName = entry.replace(".md", "");
+
+  // Check if recipe validator fired — if so, ensure primitive validators also exist
+  const recipeFired = results.some(r => r.check === recipeName);
+  if (recipeFired) {
+    for (const prim of primitives) {
+      const primValidator = validators.find(v => v.name === prim);
+      if (!primValidator) {
+        fail(recipeName, `Recipe "${recipeName}" uses primitive "${prim}" but no validator found for it`, "");
+      }
+    }
+  }
+}
+
 // ── Report ──
 const failures = results.filter((r) => r.status === "FAIL");
 const passes = results.filter((r) => r.status === "PASS");

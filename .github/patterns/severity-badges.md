@@ -1,3 +1,10 @@
+---
+tier: primitive
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Severity / Status Badges
 
 ## Placement
@@ -21,7 +28,43 @@ Never standalone as a block element.
 - Don't make badges clickable unless they filter/navigate (they're indicators, not buttons)
 - Don't use different icon sets for the same severity in different panels
 
-## Example
+## Example (with @design-canvas/ui)
+```tsx
+import { DCBadge } from "@design-canvas/ui";
+
+type Severity = "critical" | "warning" | "info" | "pass" | "fail";
+
+const severityToAppearance: Record<Severity, "filled" | "tint"> = {
+  critical: "filled",
+  warning: "tint",
+  info: "tint",
+  pass: "tint",
+  fail: "filled",
+};
+
+const severityToColor: Record<Severity, "danger" | "warning" | "informative" | "success"> = {
+  critical: "danger",
+  warning: "warning",
+  info: "informative",
+  pass: "success",
+  fail: "danger",
+};
+
+function SeverityBadge({ severity, label }: { severity: Severity; label?: string }) {
+  return (
+    <DCBadge
+      appearance={severityToAppearance[severity]}
+      color={severityToColor[severity]}
+      icon={severityIcons[severity]}
+      aria-label={label || severity}
+    >
+      {label}
+    </DCBadge>
+  );
+}
+```
+
+## Example (vanilla)
 ```tsx
 type Severity = "critical" | "warning" | "info" | "pass" | "fail";
 

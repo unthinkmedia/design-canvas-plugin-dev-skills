@@ -1,3 +1,10 @@
+---
+tier: primitive
+version: 1
+since: 2026-05-07
+status: stable
+---
+
 # Filter Pills
 
 ## Placement
@@ -18,7 +25,26 @@ Always a horizontal row. Never vertical. Never inside a dropdown.
 - Don't hide the "All" option — it must always be visible and first
 - Don't use pills for actions (that's a toolbar) — pills are for filtering only
 
-## Example
+## Example (with @design-canvas/ui)
+```tsx
+import { DCButton } from "@design-canvas/ui";
+
+<div role="tablist" className="filter-pills">
+  {["All", ...categories].map(cat => (
+    <DCButton
+      key={cat}
+      appearance={active === cat ? "primary" : "outline"}
+      size="small"
+      aria-selected={active === cat}
+      onClick={() => setActive(cat)}
+    >
+      {cat}
+    </DCButton>
+  ))}
+</div>
+```
+
+## Example (vanilla)
 ```tsx
 <div role="tablist" className="filter-pills">
   {["All", ...categories].map(cat => (
