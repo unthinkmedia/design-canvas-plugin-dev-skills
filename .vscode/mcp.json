@@ -1,8 +1,13 @@
 {
   "servers": {
-    "storybook": {
-      "type": "http",
-      "url": "http://localhost:6006/mcp"
+    "design-canvas": {
+        "type": "stdio",
+      "command": "npx",
+      "args": ["design-canvas", "mcp"],
+      "env": {
+        "DC_URL": "https://ambitious-mud-0306fbe0f.7.azurestaticapps.net"
+      }
     }
   }
 }
+
