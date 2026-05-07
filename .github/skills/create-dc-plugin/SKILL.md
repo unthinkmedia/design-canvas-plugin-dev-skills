@@ -7,6 +7,7 @@ Step-by-step guidance for creating a custom Design Canvas plugin from scratch. I
 ## Important Rules
 
 - **NO REDUNDANT TITLE:** The DC panel shell already renders the plugin's `meta.name` in its header bar. NEVER add an `<h1>`, `<h2>`, title banner, or heading inside the plugin body that repeats the plugin name. Start the plugin UI directly with content — a subtitle/description is fine, but not the name.
+- **DESIGN.md IS MANDATORY:** Every plugin MUST have a `DESIGN.md` at the repo root that documents all custom visual compositions (elements with no DC wrapper). This is NOT the same as the plugin's output — it documents the plugin's own UI. Create it after implementing the UI (Phase 4) and before verification (Phase 7). Each custom composition gets: a name, the tokens it uses (by semantic name), and its visual states.
 
 ## When to Use
 
