@@ -128,6 +128,8 @@ import { lightTheme, darkTheme } from "@design-canvas/ui/theme";
 
 The DC components handle Fluent UI version isolation — plugins don't conflict with each other or the host page even if different Fluent versions are in use.
 
+> **Storybook reference:** DC component docs live as `DCWrapper` stories within their Fluent counterparts (e.g., `Actions/Button/DCWrapper`, `Inputs/Input/DCWrapper`, `Layout/Card/DCWrapper`). Query MCP with the category name, not "DC Components".
+
 ### Phase 5: Register External Commands
 
 For MCP/postMessage access, register commands:

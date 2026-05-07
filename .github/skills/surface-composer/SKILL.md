@@ -62,6 +62,8 @@ This step is NOT optional when MCP is available. It replaces manual pattern file
 
 **If the project uses `@design-canvas/ui`:** Import all UI primitives from `@design-canvas/ui` (e.g., `DCButton`, `DCInput`, `DCDialog`, `DCTabList`, `DCBadge`, `DCSpinner`, `DCCard`, `DCSelect`, `DCSwitch`, `DCCheckbox`, `DCProvider`). Do NOT import directly from `@fluentui/react-components` — the DC wrappers ensure visual consistency and shadow DOM isolation.
 
+> **Storybook lookup:** DC component docs are co-located with their Fluent counterparts (not in a separate "DC Components" section). Look for the `DCWrapper` story variant within each category — e.g., `Actions/Button/DCWrapper`, `Inputs/Input/DCWrapper`, `Layout/Card/DCWrapper`, `Feedback/Dialog/DCWrapper`, `Feedback/Spinner/DCWrapper`, `DataDisplay/Badge/DCWrapper`, `Navigation/TabList/DCWrapper`, `Inputs/Checkbox/DCWrapper`, `Inputs/Switch/DCWrapper`, `Inputs/Select/DCWrapper`. DCProvider lives at `Utilities/DCProvider`.
+
 ### 3. Read Relevant Patterns
 
 For each common pattern in your plan, read the corresponding file in

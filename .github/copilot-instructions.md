@@ -21,3 +21,4 @@ When the project has `@design-canvas/ui` installed (check `package.json`):
 - Available themes: `import { lightTheme, darkTheme } from "@design-canvas/ui/theme"`
 - The DC components ensure shadow DOM isolation and visual consistency for Design Canvas plugins
 - If the Storybook MCP server is available (`.vscode/mcp.json`), query it for component props and examples
+- **Storybook structure:** DC components are documented as `DCWrapper` stories within their category (e.g., `Actions/Button/DCWrapper`, `Inputs/Input/DCWrapper`). There is NO separate "DC Components" section — look for the DCWrapper variant in each component's story file.
