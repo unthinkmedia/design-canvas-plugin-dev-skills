@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Annotation – Dev Harness</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      display: flex;
+      height: 100vh;
+    }
+    .canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      gap: 20px;
+    }
+    /* Sample annotatable elements */
+    .sample-card {
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 20px 24px;
+      width: 320px;
+    }
+    .sample-card h2 { font-size: 14px; color: #e0e0e0; margin-bottom: 6px; }
+    .sample-card p { font-size: 12px; color: #888; line-height: 1.5; }
+    .sample-btn {
+      padding: 8px 20px;
+      border-radius: 6px;
+      border: 1px solid #4dabf5;
+      background: none;
+      color: #4dabf5;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .panel-shell {
+      width: 380px;
+      height: 100vh;
+      border-left: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #1e1e1e;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #333;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .panel-header .dot { width: 8px; height: 8px; border-radius: 50%; background: #4dabf5; }
+    .panel-mount { flex: 1; overflow: auto; }
+    .panel-status {
+      padding: 4px 12px;
+      border-top: 1px solid #333;
+      font-size: 11px;
+      color: #666;
+    }
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toolbar button {
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #ccc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #333; }
+    .toolbar button.active { border-color: #4dabf5; color: #4dabf5; }
+    body.light { background: #f5f5f5; color: #333; }
+    body.light .canvas { background: #f5f5f5; }
+    body.light .sample-card { background: #fff; border-color: #ddd; }
+    body.light .sample-card h2 { color: #1a1a1a; }
+    body.light .sample-card p { color: #666; }
+    body.light .panel-shell { background: #fff; border-left-color: #e0e0e0; }
+    body.light .panel-header { border-bottom-color: #e0e0e0; color: #666; }
+    body.light .panel-status { border-top-color: #e0e0e0; color: #999; }
+    body.light .toolbar button { background: #fff; border-color: #ddd; color: #333; }
+    .event-log {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      width: 320px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      z-index: 100;
+      display: none;
+    }
+    .event-log.visible { display: block; }
+    .event-log-entry { padding: 2px 0; border-bottom: 1px solid #2a2a2a; color: #aaa; }
+    .event-log-entry .tag { display:inline-block;padding:1px 4px;border-radius:3px;font-size:10px;margin-right:4px; }
+    .event-log-entry .tag--toast { background: #1a3a2a; color: #4caf50; }
+    .event-log-entry .tag--emit  { background: #1a2a3a; color: #4dabf5; }
+    .event-log-entry .tag--badge { background: #3a2a1a; color: #f5a623; }
+    .panel-shell.narrow { width: 320px; }
+    .panel-shell.standard { width: 380px; }
+    .panel-shell.wide { width: 480px; }
+
+    /* Hint bar at bottom of canvas */
+    .canvas-hint {
+      position: fixed;
+      bottom: 12px;
+      right: 400px;
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+      line-height: 1.6;
+    }
+    body.light .canvas-hint { color: #999; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="toggle-theme">☀ Light/Dark</button>
+    <button id="toggle-panel">Close Panel</button>
+    <button id="reset-plugin">Reset</button>
+    <button id="resize-panel">Resize: 380px</button>
+    <button id="toggle-log">Event Log</button>
+  </div>
+
+  <div class="event-log" id="event-log"></div>
+
+  <div class="canvas" id="canvas">
+    <div class="sample-card" id="hero-card">
+      <h2>Hero Section</h2>
+      <p>This is the main above-the-fold content. Pick this element and hold ` to annotate it.</p>
+    </div>
+    <button class="sample-btn" id="cta-button">Get Started</button>
+    <div class="sample-card" id="feature-card">
+      <h2>Feature Card</h2>
+      <p>A secondary card component. Try annotating this one too.</p>
+    </div>
+  </div>
+
+  <div class="canvas-hint">
+    💡 Pick an element → hold <kbd>`</kbd> → speak → release
+  </div>
+
+  <div class="panel-shell standard">
+    <div class="panel-header">
+      <span class="dot"></span>
+      <span>Voice Annotation</span>
+    </div>
+    <div class="panel-mount" id="panel-mount"></div>
+    <div class="panel-status" id="panel-status">Ready</div>
+  </div>
+
+  <script type="module" src="./harness.ts"></script>
+</body>
+</html>

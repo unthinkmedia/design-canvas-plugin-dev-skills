@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "paths": {
+      "design-canvas/core": [
+        "./node_modules/@design-canvas/toolbox/dist/packages/core/src/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}
