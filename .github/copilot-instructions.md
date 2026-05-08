@@ -46,3 +46,32 @@ All other Fluent imports are PROHIBITED. If you need a component not on this lis
 - Compositions reference tokens by semantic name (e.g., `tokens.colorBrandBackground`), never hex values
 - For standard DC components (buttons, cards, badges, tabs, inputs), use the DC wrapper directly — they are NOT in DESIGN.md
 - Only add a composition to DESIGN.md when you create a custom visual element that combines multiple tokens in a way unique to this plugin
+
+## HARD RULE: Every project must have a .gitignore
+
+When scaffolding or initializing a new plugin, project, or repository, you MUST create a `.gitignore` file at the project root before committing any code.
+
+At a minimum, the `.gitignore` must include:
+```
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+```
+
+If the project uses additional tooling, extend the `.gitignore` with the appropriate entries (e.g., `.turbo/`, `coverage/`, `.vscode/` settings that are user-specific). Never commit `node_modules/`, build artifacts, or secret files.
+
+## HARD RULE: Keep the README up to date with every change
+
+Whenever you add, remove, or modify functionality — including new skills, patterns, rules, configurations, or copilot-instructions — you MUST update `README.md` at the repository root to reflect the change before considering the task complete.
+
+This includes:
+- Adding or removing sections that describe new capabilities, rules, or workflows
+- Updating any referenced file paths, component lists, or configuration details that have changed
+- Ensuring the README accurately describes the current state of the repository
+
+If no `README.md` exists yet, create one that documents the purpose of the repository, its structure, and how to use it.
+
+The README is the first thing contributors and consumers see — it must never be stale.

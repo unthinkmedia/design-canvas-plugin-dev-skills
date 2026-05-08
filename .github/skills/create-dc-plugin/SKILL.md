@@ -66,6 +66,7 @@ This copies templates from `references/`, applies plugin-specific substitutions 
    │   └── harness.ts
    └── src/
        ├── index.ts      # Plugin definition + activate()
+       ├── icon.svg      # Plugin icon (24x24 Fluent System Icon) — replace to customize
        └── svg.d.ts      # SVG module declaration
    ```
 
@@ -81,18 +82,40 @@ This copies templates from `references/`, applies plugin-specific substitutions 
 
 5. **Generate `src/svg.d.ts`** (standard SVG module declaration)
 
+6. **Generate `src/icon.svg`** — pick a contextually appropriate Fluent System Icon based on the plugin's purpose, then fetch and verify it:
+   - Look at the plugin name and description and choose the most semantically relevant icon from the `@fluentui/svg-icons` set (e.g., `search` for a search plugin, `color_24_regular` for a color tool, `accessibility_24_regular` for an a11y checker, `data_trending_24_regular` for analytics).
+   - If no clearly fitting icon exists, default to `puzzle_piece_24_regular`.
+   ```bash
+   # Replace <chosen-icon-name> with the best match, e.g. "accessibility" or "color"
+   curl -sL "https://unpkg.com/@fluentui/svg-icons/icons/<chosen-icon-name>_24_regular.svg" -o src/icon.svg
+   ```
+   **After downloading, verify the file is a valid SVG:**
+   ```bash
+   # Must be non-empty and start with a valid SVG tag
+   [ -s src/icon.svg ] && grep -q "<svg" src/icon.svg \
+     && echo "✅ icon.svg OK" \
+     || { echo "❌ icon.svg invalid or empty — falling back to puzzle_piece"; \
+          curl -sL "https://unpkg.com/@fluentui/svg-icons/icons/puzzle_piece_24_regular.svg" -o src/icon.svg; }
+   ```
+   If the fallback is used, inform the developer which icon was chosen and suggest a better one from [fluenticons.co](https://fluenticons.co).
+   > 💡 **Customize your icon:** Replace `src/icon.svg` with any 24×24 Fluent System Icon SVG. Browse the full set at [fluenticons.co](https://fluenticons.co) and fetch with:
+   > ```bash
+   > curl -sL "https://unpkg.com/@fluentui/svg-icons/icons/<name>_24_regular.svg" -o src/icon.svg
+   > ```
+
 ### Phase 2: Define the Plugin
 
 Every plugin exports a `PluginDefinition` object with:
 
 ```typescript
 import type { PluginContext, PluginDefinition } from 'design-canvas/core';
+import iconSvg from './icon.svg?raw';  // Default icon from src/icon.svg — replace the file to customize
 
 export const myPlugin: PluginDefinition = {
   meta: {
     id: '<plugin-id>',           // kebab-case, unique
     name: '<Display Name>',      // Human-readable
-    icon: '<svg>...</svg>',      // Inline SVG string (24x24) — MUST be a Fluent System Icon, never hand-drawn
+    icon: iconSvg,               // Loaded from src/icon.svg — always a valid Fluent System Icon
     description: '<one-liner>',
     panel: {
       defaultSize: { width: 380, height: 480 },
@@ -104,6 +127,8 @@ export const myPlugin: PluginDefinition = {
   getHandoffContext() { /* optional: for cross-plugin data */ },
 };
 ```
+
+> 💡 **Custom icon:** Replace `src/icon.svg` with any 24×24 Fluent System Icon — no code changes needed. The `icon` field always resolves from the file, so there is no risk of a missing icon.
 
 ### Phase 3: Identify Shared Service Opportunities
 
@@ -257,6 +282,7 @@ chmod +x .github/skills/create-dc-plugin/references/verify-plugin.sh
 
 ## Important Rules
 
+- **ALWAYS** scaffold `src/icon.svg` during Phase 1 by selecting the most semantically appropriate Fluent System Icon for the plugin's purpose (e.g., `accessibility_24_regular` for a11y, `search_24_regular` for search tools). Fall back to `puzzle_piece_24_regular` if no good match exists. Import it via `import iconSvg from './icon.svg?raw'` and use it as `meta.icon`. This guarantees the plugin always has a valid icon and developers can customize it by simply replacing the file.
 - **NEVER** hand-draw or invent SVG icon paths — use official **Fluent System Icons** from `@fluentui/svg-icons`. Fetch the SVG source from `https://unpkg.com/@fluentui/svg-icons/icons/<name>_<size>_regular.svg` (follow redirects with `curl -sL`). Hand-drawn stroke-based icons render distorted at small sizes and look inconsistent with the Fluent design language.
 - **NEVER** use `document.head.appendChild(style)` — styles won't cross the shadow boundary
 - **ALWAYS** render into `ctx.mountPoint` — this is the only reliable render target
